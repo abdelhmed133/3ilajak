@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>3ilajak — Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/dist/tabler-icons.min.css" rel="stylesheet"/>
+<style>
+  :root {
+    --primary: #111111;
+    --primary-dark: #000000;
+    --primary-light: #f0f0f0;
+    --accent: #444444;
+    --accent-light: #ebebeb;
+    --danger: #333333;
+    --danger-light: #e8e8e8;
+    --warning: #555555;
+    --warning-light: #efefef;
+    --success: #222222;
+    --success-light: #e4e4e4;
+    --text-primary: #111111;
+    --text-secondary: #555555;
+    --text-muted: #999999;
+    --bg: #f5f5f5;
+    --surface: #ffffff;
+    --border: #d9d9d9;
+    --sidebar-w: 240px;
+    --header-h: 60px;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans', sans-serif; background:var(--bg); color:var(--text-primary); min-height:100vh; display:flex; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: #111111;
+    display: flex; flex-direction: column;
+    position: fixed; top:0; left:0; bottom:0; z-index:100;
+    overflow: hidden;
+  }
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .logo-text {
+    font-family:'Sora',sans-serif; font-size:22px; font-weight:700;
+    color:#fff; letter-spacing:-0.5px;
+  }
+  .logo-text span { color:#aaaaaa; }
+  .logo-sub { font-size:11px; color:rgba(255,255,255,0.5); margin-top:2px; }
+  .sidebar-nav { flex:1; padding:12px 0; overflow-y:auto; }
+  .nav-section-label {
+    font-size:10px; font-weight:600; color:rgba(255,255,255,0.4);
+    text-transform:uppercase; letter-spacing:1px;
+    padding: 12px 20px 4px;
+  }
+  .nav-item {
+    display:flex; align-items:center; gap:10px;
+    padding: 9px 20px; cursor:pointer;
+    color: rgba(255,255,255,0.7); font-size:14px;
+    transition: all 0.15s; border-radius:0; position:relative;
+    text-decoration:none;
+  }
+  .nav-item i { font-size:18px; width:20px; flex-shrink:0; }
+  .nav-item:hover { color:#fff; background:rgba(255,255,255,0.08); }
+  .nav-item.active {
+    color:#fff; background:rgba(255,255,255,0.15);
+    font-weight:500;
+  }
+  .nav-item.active::before {
+    content:''; position:absolute; left:0; top:0; bottom:0;
+    width:3px; background:#ffffff; border-radius:0 2px 2px 0;
+  }
+  .sidebar-footer {
+    padding:16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    display:flex; align-items:center; gap:10px; cursor:pointer;
+  }
+  .avatar-sm {
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(255,255,255,0.2);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:13px; font-weight:600; flex-shrink:0;
+  }
+  .sidebar-footer-info { flex:1; min-width:0; }
+  .footer-name { font-size:13px; color:#fff; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .footer-role { font-size:11px; color:rgba(255,255,255,0.5); }
+
+  /* MAIN */
+  .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+
+  /* HEADER */
+  .header {
+    height:var(--header-h); background:var(--surface);
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; padding:0 24px;
+    position:sticky; top:0; z-index:50; gap:16px;
+  }
+  .header-title { font-family:'Sora',sans-serif; font-size:16px; font-weight:600; flex:1; }
+  .header-actions { display:flex; align-items:center; gap:8px; }
+  .btn-icon {
+    width:36px; height:36px; border-radius:var(--radius-sm);
+    border:1px solid var(--border); background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:var(--text-secondary); font-size:18px;
+    transition: all 0.15s;
+  }
+  .btn-icon:hover { background:var(--bg); color:var(--text-primary); }
+  .badge-dot {
+    width:8px; height:8px; border-radius:50%; background:#555555;
+    position:absolute; top:8px; right:8px;
+  }
+  .btn-icon-wrap { position:relative; }
+  .lang-btn {
+    padding:0 12px; height:36px; border-radius:var(--radius-sm);
+    border:1px solid var(--border); background:transparent;
+    font-size:13px; font-weight:500; cursor:pointer; color:var(--text-secondary);
+    display:flex; align-items:center; gap:6px;
+  }
+  .lang-btn:hover { background:var(--bg); }
+
+  /* CONTENT */
+  .content { padding:24px; flex:1; }
+
+  /* PAGE SECTIONS */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* STATS GRID */
+  .stats-grid {
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap:16px; margin-bottom:24px;
+  }
+  .stat-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:16px 20px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .stat-icon {
+    width:40px; height:40px; border-radius:var(--radius-sm);
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .stat-icon.green { background:#e8e8e8; color:#111111; }
+  .stat-icon.blue { background:#ebebeb; color:#222222; }
+  .stat-icon.amber { background:#e4e4e4; color:#333333; }
+  .stat-icon.red { background:#dfdfdf; color:#000000; }
+  .stat-icon.purple { background:#efefef; color:#444444; }
+  .stat-icon.teal { background:#e8e8e8; color:#111111; }
+  .stat-value { font-family:'Sora',sans-serif; font-size:26px; font-weight:700; color:var(--text-primary); line-height:1; }
+  .stat-label { font-size:12px; color:var(--text-secondary); font-weight:500; }
+  .stat-trend { font-size:12px; color:#444444; display:flex; align-items:center; gap:4px; }
+  .stat-trend.down { color:#888888; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .section-title { font-family:'Sora',sans-serif; font-size:15px; font-weight:600; }
+  .btn {
+    padding:0 16px; height:36px; border-radius:var(--radius-sm);
+    font-size:13px; font-weight:500; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px; border:none; transition:all 0.15s;
+  }
+  .btn-primary { background:#111111; color:#ffffff; }
+  .btn-primary:hover { background:#000000; }
+  .btn-secondary { background:transparent; border:1px solid var(--border); color:var(--text-secondary); }
+  .btn-secondary:hover { background:var(--bg); color:var(--text-primary); }
+  .btn-danger { background:#e8e8e8; color:#111111; border:none; }
+  .btn-danger:hover { background:#d9d9d9; }
+
+  /* TABLE */
+  .table-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .table-toolbar {
+    padding:12px 16px; display:flex; align-items:center; gap:12px;
+    border-bottom:1px solid var(--border);
+  }
+  .search-wrap { position:relative; flex:1; max-width:320px; }
+  .search-wrap i { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:16px; }
+  .search-input {
+    width:100%; height:36px; padding:0 12px 0 34px;
+    border:1px solid var(--border); border-radius:var(--radius-sm);
+    font-size:13px; font-family:'DM Sans',sans-serif; color:var(--text-primary);
+    background:var(--bg); outline:none;
+  }
+  .search-input:focus { border-color:#111111; background:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  thead th {
+    padding:10px 16px; text-align:left; font-weight:600;
+    color:var(--text-secondary); background:var(--bg);
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  tbody tr { transition:background 0.1s; }
+  tbody tr:hover { background:#f9fafb; }
+  tbody td { padding:12px 16px; color:var(--text-primary); border-bottom:1px solid var(--border); }
+  tbody tr:last-child td { border-bottom:none; }
+  .table-actions { display:flex; gap:6px; }
+  .tbl-btn {
+    padding:4px 10px; border-radius:4px; font-size:12px; font-weight:500;
+    cursor:pointer; border:none; transition:all 0.12s;
+  }
+  .tbl-btn.view { background:#ebebeb; color:#222222; }
+  .tbl-btn.edit { background:#e4e4e4; color:#111111; }
+  .tbl-btn.suspend { background:#dfdfdf; color:#333333; }
+  .tbl-btn.delete { background:#d4d4d4; color:#000000; }
+  .tbl-btn:hover { filter:brightness(0.93); }
+
+  /* STATUS BADGES */
+  .badge {
+    display:inline-flex; align-items:center; gap:4px;
+    padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600;
+  }
+  .badge.active { background:#e4e4e4; color:#111111; }
+  .badge.suspended { background:#d0d0d0; color:#444444; }
+  .badge-dot-sm { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  .badge.active .badge-dot-sm { background:#111111; }
+  .badge.suspended .badge-dot-sm { background:#777777; }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,0.45); z-index:200;
+    align-items:center; justify-content:center; padding:24px;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--surface); border-radius:var(--radius);
+    width:100%; max-width:520px; max-height:90vh; overflow-y:auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal-header {
+    padding:20px 24px 16px;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .modal-title { font-family:'Sora',sans-serif; font-size:16px; font-weight:600; }
+  .modal-close { background:none; border:none; cursor:pointer; color:var(--text-secondary); font-size:20px; line-height:1; }
+  .modal-close:hover { color:var(--text-primary); }
+  .modal-body { padding:20px 24px; }
+  .modal-footer {
+    padding:16px 24px; border-top:1px solid var(--border);
+    display:flex; justify-content:flex-end; gap:8px;
+  }
+
+  /* FORM */
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-grid.single { grid-template-columns:1fr; }
+  .form-group { display:flex; flex-direction:column; gap:6px; }
+  .form-group.full { grid-column:1/-1; }
+  .form-label { font-size:13px; font-weight:500; color:var(--text-secondary); }
+  .form-label .req { color:#555555; margin-left:2px; }
+  .form-control {
+    height:38px; padding:0 12px; border:1px solid var(--border);
+    border-radius:var(--radius-sm); font-size:13px;
+    font-family:'DM Sans',sans-serif; color:var(--text-primary); outline:none;
+    background:#fff; transition:border-color 0.15s;
+  }
+  .form-control:focus { border-color:#111111; }
+  select.form-control { cursor:pointer; }
+  .form-control.error { border-color:#555555; }
+  .form-error { font-size:11px; color:#cc0000; display:none; margin-top:4px; }
+  .form-error.show { display:block; }
+
+  /* DETAIL PAGE */
+  .detail-header {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px 24px; margin-bottom:20px;
+    display:flex; align-items:center; gap:16px;
+  }
+  .detail-avatar {
+    width:56px; height:56px; border-radius:50%;
+    background:#e8e8e8;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:700; color:#111111;
+    flex-shrink:0;
+  }
+  .detail-name { font-family:'Sora',sans-serif; font-size:18px; font-weight:700; }
+  .detail-meta { font-size:13px; color:var(--text-secondary); margin-top:2px; }
+  .info-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:12px; margin-bottom:20px;
+  }
+  .info-item {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:14px 16px;
+  }
+  .info-item-label { font-size:11px; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+  .info-item-value { font-size:14px; font-weight:500; margin-top:4px; }
+
+  /* TABS */
+  .tabs { display:flex; gap:2px; border-bottom:2px solid var(--border); margin-bottom:20px; }
+  .tab-btn {
+    padding:8px 16px; font-size:13px; font-weight:500;
+    color:var(--text-secondary); cursor:pointer; background:none; border:none;
+    border-bottom:2px solid transparent; margin-bottom:-2px; transition:all 0.15s;
+  }
+  .tab-btn.active { color:#111111; border-bottom-color:#111111; font-weight:600; }
+  .tab-btn:hover:not(.active) { color:var(--text-primary); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  /* NOTIFICATION PAGE */
+  .notif-form {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:24px; max-width:600px;
+  }
+  .radio-group { display:flex; gap:12px; flex-wrap:wrap; margin-top:4px; }
+  .radio-label {
+    display:flex; align-items:center; gap:8px; cursor:pointer;
+    padding:8px 16px; border:1px solid var(--border); border-radius:var(--radius-sm);
+    font-size:13px; font-weight:500; transition:all 0.15s;
+  }
+  .radio-label:has(input:checked) {
+    border-color:#111111; background:#e8e8e8; color:#111111;
+  }
+  .radio-label input { display:none; }
+  textarea.form-control { height:100px; padding:10px 12px; resize:vertical; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    padding:48px 24px; text-align:center; color:var(--text-muted);
+  }
+  .empty-state i { font-size:48px; margin-bottom:12px; display:block; }
+  .empty-state p { font-size:14px; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:24px; right:24px; z-index:999;
+    background:#111111; color:#fff; padding:12px 20px;
+    border-radius:var(--radius); font-size:13px; font-weight:500;
+    display:flex; align-items:center; gap:10px;
+    transform:translateY(20px); opacity:0; transition:all 0.25s;
+    max-width:320px; box-shadow:0 8px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+  .toast i { font-size:18px; color:#aaaaaa; }
+
+  /* CONFIRM DIALOG */
+  .confirm-btns { display:flex; gap:8px; justify-content:flex-end; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">3ilaj<span>ak</span></div>
+    <div class="logo-sub">Clinic Management System</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item active" onclick="showPage('home',this)">
+      <i class="ti ti-home-2" aria-hidden="true"></i> Dashboard
+    </a>
+    <a class="nav-item" onclick="showPage('appointments',this)">
+      <i class="ti ti-calendar-event" aria-hidden="true"></i> Appointments
+    </a>
+    <div class="nav-section-label">Management</div>
+    <a class="nav-item" onclick="showPage('admins',this)">
+      <i class="ti ti-shield-check" aria-hidden="true"></i> Admins
+    </a>
+    <a class="nav-item" onclick="showPage('admins-clinic',this)">
+      <i class="ti ti-building-hospital" aria-hidden="true"></i> Clinic Admins
+    </a>
+    <a class="nav-item" onclick="showPage('clinics',this)">
+      <i class="ti ti-building-community" aria-hidden="true"></i> Clinics
+    </a>
+    <a class="nav-item" onclick="showPage('doctors',this)">
+      <i class="ti ti-stethoscope" aria-hidden="true"></i> Doctors
+    </a>
+    <a class="nav-item" onclick="showPage('users',this)">
+      <i class="ti ti-users" aria-hidden="true"></i> Patients
+    </a>
+    <a class="nav-item" onclick="showPage('non-registered',this)">
+      <i class="ti ti-user-question" aria-hidden="true"></i> Non-Registered
+    </a>
+    <div class="nav-section-label">Content</div>
+    <a class="nav-item" onclick="showPage('medical-content',this)">
+      <i class="ti ti-article" aria-hidden="true"></i> Medical Content
+    </a>
+    <div class="nav-section-label">System</div>
+    <a class="nav-item" onclick="showPage('notifications',this)">
+      <i class="ti ti-bell" aria-hidden="true"></i> Notifications
+    </a>
+    <a class="nav-item" onclick="showPage('contact',this)">
+      <i class="ti ti-address-book" aria-hidden="true"></i> Contact
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="avatar-sm">AE</div>
+    <div class="sidebar-footer-info">
+      <div class="footer-name">Abdelhamed Elhadad</div>
+      <div class="footer-role">Super Admin</div>
+    </div>
+    <i class="ti ti-logout" style="color:rgba(255,255,255,0.4);font-size:18px" aria-hidden="true"></i>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="header">
+    <div class="header-title" id="page-title">Dashboard</div>
+    <div class="header-actions">
+      <button class="lang-btn"><i class="ti ti-language" aria-hidden="true"></i> EN / AR</button>
+      <button class="btn-icon" title="Profile" onclick="openModal('modal-profile')"><i class="ti ti-user-circle" aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="ti ti-user-plus" aria-hidden="true"></i></div>
+          <div class="stat-value">248</div>
+          <div class="stat-label">New Patients (Month)</div>
+          <div class="stat-trend"><i class="ti ti-trending-up" aria-hidden="true"></i> +12% vs last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="ti ti-stethoscope" aria-hidden="true"></i></div>
+          <div class="stat-value">34</div>
+          <div class="stat-label">New Doctors (Month)</div>
+          <div class="stat-trend"><i class="ti ti-trending-up" aria-hidden="true"></i> +5 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon teal"><i class="ti ti-building-hospital" aria-hidden="true"></i></div>
+          <div class="stat-value">12</div>
+          <div class="stat-label">New Clinics (Month)</div>
+          <div class="stat-trend"><i class="ti ti-trending-up" aria-hidden="true"></i> +3 new</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><i class="ti ti-calendar-check" aria-hidden="true"></i></div>
+          <div class="stat-value">1,842</div>
+          <div class="stat-label">New Appointments</div>
+          <div class="stat-trend"><i class="ti ti-trending-up" aria-hidden="true"></i> +18% this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="ti ti-calendar-x" aria-hidden="true"></i></div>
+          <div class="stat-value">127</div>
+          <div class="stat-label">Canceled Appointments</div>
+          <div class="stat-trend down"><i class="ti ti-trending-down" aria-hidden="true"></i> 6.9% cancel rate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="ti ti-users-group" aria-hidden="true"></i></div>
+          <div class="stat-value">9,204</div>
+          <div class="stat-label">Active Users</div>
+          <div class="stat-trend"><i class="ti ti-trending-up" aria-hidden="true"></i> +320 this week</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="table-card">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
+            <div class="section-title">Recent Registrations</div>
+          </div>
+          <table>
+            <thead><tr><th>Name</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Ahmed Khalil</td><td><span class="badge active">Patient</span></td><td>Jun 5</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td></tr>
+              <tr><td>Dr. Mona Saad</td><td><span class="badge" style="background:#ebebeb;color:#222222">Doctor</span></td><td>Jun 4</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td></tr>
+              <tr><td>City Clinic</td><td><span class="badge" style="background:#e4e4e4;color:#333333">Clinic</span></td><td>Jun 4</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td></tr>
+              <tr><td>Sara Hassan</td><td><span class="badge active">Patient</span></td><td>Jun 3</td><td><span class="badge suspended"><span class="badge-dot-sm" style="background:#777777"></span>Suspended</span></td></tr>
+              <tr><td>Dr. Omar Fathi</td><td><span class="badge" style="background:#ebebeb;color:#222222">Doctor</span></td><td>Jun 3</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-card">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border)">
+            <div class="section-title">Recent Appointments</div>
+          </div>
+          <table>
+            <thead><tr><th>Patient</th><th>Doctor</th><th>Clinic</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Ahmed K.</td><td>Dr. Mona</td><td>City Clinic</td><td><span class="badge active"><span class="badge-dot-sm"></span>Confirmed</span></td></tr>
+              <tr><td>Sara H.</td><td>Dr. Omar</td><td>Care Plus</td><td><span class="badge suspended"><span class="badge-dot-sm" style="background:#777777"></span>Canceled</span></td></tr>
+              <tr><td>Lina M.</td><td>Dr. Khaled</td><td>HealthHub</td><td><span class="badge" style="background:#dfdfdf;color:#444444"><span class="badge-dot-sm" style="background:#888888"></span>Pending</span></td></tr>
+              <tr><td>Hassan A.</td><td>Dr. Rania</td><td>City Clinic</td><td><span class="badge active"><span class="badge-dot-sm"></span>Confirmed</span></td></tr>
+              <tr><td>Nour S.</td><td>Dr. Mona</td><td>MedLife</td><td><span class="badge active"><span class="badge-dot-sm"></span>Confirmed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMINS PAGE -->
+    <div class="page" id="page-admins">
+      <div class="section-header">
+        <div class="section-title">System Admins</div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-admin')"><i class="ti ti-plus" aria-hidden="true"></i> Add Admin</button>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="search-input" type="text" placeholder="Search by name..."/>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>001</td><td>Abdelhamed Elhadad</td><td>a.elhadad@3ilajak.com</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="openModal('modal-view-admin')">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-admin')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Abdelhamed Elhadad')">Suspend</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>002</td><td>Mariam Nour</td><td>m.nour@3ilajak.com</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="openModal('modal-view-admin')">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-admin')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Mariam Nour')">Suspend</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>003</td><td>Karim Samir</td><td>k.samir@3ilajak.com</td><td><span class="badge suspended"><span class="badge-dot-sm" style="background:#777777"></span>Suspended</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="openModal('modal-view-admin')">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-admin')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Karim Samir')">Activate</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CLINIC ADMINS PAGE -->
+    <div class="page" id="page-admins-clinic">
+      <div class="section-header">
+        <div class="section-title">Clinic Admins</div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-clinic-admin')"><i class="ti ti-plus" aria-hidden="true"></i> Add Clinic Admin</button>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="search-input" type="text" placeholder="Search by name..."/>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Clinic</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>001</td><td>Fatima Youssef</td><td>f.youssef@cityclinic.com</td><td>City Clinic</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="openModal('modal-view-logs')">View Logs</button><button class="tbl-btn edit" onclick="openModal('modal-edit-clinic-admin')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Fatima Youssef')">Suspend</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>002</td><td>Tarek Mansour</td><td>t.mansour@careplus.com</td><td>Care Plus</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="openModal('modal-view-logs')">View Logs</button><button class="tbl-btn edit" onclick="openModal('modal-edit-clinic-admin')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Tarek Mansour')">Suspend</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CLINICS PAGE -->
+    <div class="page" id="page-clinics">
+      <div class="section-header">
+        <div class="section-title">Clinics</div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-clinic')"><i class="ti ti-plus" aria-hidden="true"></i> Add Clinic</button>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="search-input" type="text" placeholder="Search clinic..."/>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Clinic Name</th><th>Admin</th><th>Address</th><th>Payment Day</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>001</td><td>City Clinic</td><td>Fatima Youssef</td><td>Downtown Cairo</td><td>1st</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="showPage('clinic-detail',null)">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-clinic')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('City Clinic')">Suspend</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>002</td><td>Care Plus</td><td>Tarek Mansour</td><td>Heliopolis</td><td>15th</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="showPage('clinic-detail',null)">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-clinic')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Care Plus')">Suspend</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>003</td><td>HealthHub</td><td>Nadia Samy</td><td>Maadi</td><td>10th</td><td><span class="badge suspended"><span class="badge-dot-sm" style="background:#777777"></span>Suspended</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="showPage('clinic-detail',null)">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-clinic')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('HealthHub')">Activate</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CLINIC DETAIL PAGE -->
+    <div class="page" id="page-clinic-detail">
+      <div style="margin-bottom:16px">
+        <button class="btn btn-secondary" onclick="showPage('clinics',document.querySelector('[onclick=\'showPage(\\\'clinic-detail\\\',null)\']'))"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to Clinics</button>
+      </div>
+      <div class="detail-header">
+        <div class="detail-avatar"><i class="ti ti-building-hospital" aria-hidden="true"></i></div>
+        <div>
+          <div class="detail-name">City Clinic</div>
+          <div class="detail-meta">Downtown Cairo &nbsp;·&nbsp; <span class="badge active" style="vertical-align:middle"><span class="badge-dot-sm"></span>Active</span></div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-item-label">Max Doctors</div><div class="info-item-value">20</div></div>
+        <div class="info-item"><div class="info-item-label">Current Doctors</div><div class="info-item-value">8</div></div>
+        <div class="info-item"><div class="info-item-label">Payment Day</div><div class="info-item-value">1st of month</div></div>
+        <div class="info-item"><div class="info-item-label">Total Appointments</div><div class="info-item-value">342</div></div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this,'tab-doctors-clinic')">Doctors</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-admins-clinic')">Admins</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-appts-clinic')">Appointments</button>
+      </div>
+      <div class="tab-content active" id="tab-doctors-clinic">
+        <div class="section-header"><div class="section-title">Doctors in Clinic</div><button class="btn btn-primary" onclick="openModal('modal-add-doctor-clinic')"><i class="ti ti-plus" aria-hidden="true"></i> Add Doctor</button></div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Doctor</th><th>Specialization</th><th>Price</th><th>Session Time</th><th>Start</th><th>End</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>Dr. Mona Saad</td><td>Cardiology</td><td>350 EGP</td><td>30 min</td><td>09:00</td><td>14:00</td><td><div class="table-actions"><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+              <tr><td>Dr. Omar Fathi</td><td>Dermatology</td><td>250 EGP</td><td>20 min</td><td>13:00</td><td>18:00</td><td><div class="table-actions"><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-admins-clinic">
+        <div class="section-header"><div class="section-title">Clinic Admins</div><button class="btn btn-primary" onclick="openModal('modal-add-admin-clinic')"><i class="ti ti-plus" aria-hidden="true"></i> Add Admin</button></div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Fatima Youssef</td>
+                <td>fatima@cityclinic.com</td>
+                <td>01012340001</td>
+                <td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td>
+                <td><div class="table-actions"><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-appts-clinic">
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Jun 5, 2026</td><td>10:00 AM</td><td>Ahmed Khalil</td><td>Dr. Mona</td><td><span class="badge active"><span class="badge-dot-sm"></span>Confirmed</span></td></tr>
+              <tr><td>Jun 5, 2026</td><td>11:30 AM</td><td>Lina M.</td><td>Dr. Omar</td><td><span class="badge" style="background:#dfdfdf;color:#444444">Pending</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCTORS PAGE -->
+    <div class="page" id="page-doctors">
+      <div class="section-header">
+        <div class="section-title">Doctors</div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-doctor')"><i class="ti ti-plus" aria-hidden="true"></i> Add Doctor</button>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="search-input" type="text" placeholder="Search by name or phone..."/>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Specialization</th><th>Phone</th><th>National ID</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>001</td><td>Dr. Mona Saad</td><td>Cardiology</td><td>01012345678</td><td>29001015001234</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="showPage('doctor-detail',null)">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-doctor')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Dr. Mona Saad')">Suspend</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>002</td><td>Dr. Omar Fathi</td><td>Dermatology</td><td>01098765432</td><td>28805022003456</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="showPage('doctor-detail',null)">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-doctor')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Dr. Omar Fathi')">Suspend</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>003</td><td>Dr. Rania Khaled</td><td>Pediatrics</td><td>01155443322</td><td>29203044005678</td><td><span class="badge suspended"><span class="badge-dot-sm" style="background:#777777"></span>Suspended</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="showPage('doctor-detail',null)">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-doctor')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Dr. Rania Khaled')">Activate</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DOCTOR DETAIL PAGE -->
+    <div class="page" id="page-doctor-detail">
+      <div style="margin-bottom:16px">
+        <button class="btn btn-secondary" onclick="showPage('doctors',null)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to Doctors</button>
+      </div>
+      <div class="detail-header">
+        <div class="detail-avatar" style="background:#ebebeb;color:#222222">MS</div>
+        <div>
+          <div class="detail-name">Dr. Mona Saad</div>
+          <div class="detail-meta">Cardiology &nbsp;·&nbsp; License: 123456 &nbsp;·&nbsp; <span class="badge active" style="vertical-align:middle"><span class="badge-dot-sm"></span>Active</span></div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-item-label">Phone</div><div class="info-item-value">01012345678</div></div>
+        <div class="info-item"><div class="info-item-label">Email</div><div class="info-item-value">mona@3ilajak.com</div></div>
+        <div class="info-item"><div class="info-item-label">National ID</div><div class="info-item-value">29001015001234</div></div>
+        <div class="info-item"><div class="info-item-label">Gender</div><div class="info-item-value">Female</div></div>
+        <div class="info-item"><div class="info-item-label">Date of Birth</div><div class="info-item-value">Jan 1, 1990</div></div>
+        <div class="info-item"><div class="info-item-label">Blood Type</div><div class="info-item-value">A+</div></div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this,'dtab-history')">Medical History</button>
+        <button class="tab-btn" onclick="switchTab(this,'dtab-appts-patient')">Appointments (as Patient)</button>
+        <button class="tab-btn" onclick="switchTab(this,'dtab-appts-doctor')">Appointments (as Doctor)</button>
+        <button class="tab-btn" onclick="switchTab(this,'dtab-chronic-diseases')">Chronic Diseases</button>
+        <button class="tab-btn" onclick="switchTab(this,'dtab-allergies')">Allergies</button>
+        <button class="tab-btn" onclick="switchTab(this,'dtab-lab-doctor')">Lab Results</button>
+        <button class="tab-btn" onclick="switchTab(this,'dtab-radiology-doctor')">Radiology</button>
+        <button class="tab-btn" onclick="switchTab(this,'dtab-license')">Medical License</button>
+      </div>
+      <div class="tab-content active" id="dtab-history">
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title">Medical History</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-medical-history')"><i class="ti ti-plus" aria-hidden="true"></i> Add Record</button>
+        </div>
+        <div class="table-card"><table><thead><tr><th>Date</th><th>Condition</th><th>Notes</th></tr></thead><tbody><tr><td>2020-05-10</td><td>Hypertension</td><td>Mild, monitored annually</td></tr></tbody></table></div>
+      </div>
+      <div class="tab-content" id="dtab-appts-patient">
+        <div class="table-card"><table><thead><tr><th>Date</th><th>Time</th><th>Doctor</th><th>Clinic</th><th>Status</th></tr></thead><tbody><tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted)">No appointments as patient</td></tr></tbody></table></div>
+      </div>
+      <div class="tab-content" id="dtab-appts-doctor">
+        <div class="table-card"><table><thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Clinic</th><th>Status</th></tr></thead><tbody><tr><td>Jun 5</td><td>10:00 AM</td><td>Ahmed Khalil</td><td>City Clinic</td><td><span class="badge active"><span class="badge-dot-sm"></span>Confirmed</span></td></tr></tbody></table></div>
+      </div>
+      <div class="tab-content" id="dtab-license">
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center;color:var(--text-muted)">
+          <i class="ti ti-file-certificate" style="font-size:48px;margin-bottom:12px;display:block" aria-hidden="true"></i>
+          <p style="font-size:14px">Medical license image will appear here</p>
+        </div>
+      </div>
+    <div class="tab-content" id="dtab-chronic-diseases">
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title">Chronic Diseases</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-chronic-disease')"><i class="ti ti-plus" aria-hidden="true"></i> Add Disease</button>
+        </div>
+        <div class="table-card"><table><thead><tr><th>Disease Name</th><th>Notes</th></tr></thead><tbody><tr><td colspan="2" style="text-align:center;padding:24px;color:var(--text-muted)">No chronic diseases recorded</td></tr></tbody></table></div>
+      </div>
+<div class="tab-content" id="dtab-allergies">
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title">Allergies</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-allergy')"><i class="ti ti-plus" aria-hidden="true"></i> Add Allergy</button>
+        </div>
+        <div class="table-card"><table><thead><tr><th>Allergy</th><th>Notes</th></tr></thead><tbody><tr><td colspan="2" style="text-align:center;padding:24px;color:var(--text-muted)">No allergies recorded</td></tr></tbody></table></div>
+      </div>
+<div class="tab-content" id="dtab-lab-doctor">
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title">Lab Results</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-lab-result')"><i class="ti ti-plus" aria-hidden="true"></i> Add Result</button>
+        </div>
+        <div class="table-card"><table><thead><tr><th>Test Name</th><th>Date</th><th>Result</th></tr></thead><tbody><tr><td colspan="3" style="text-align:center;padding:24px;color:var(--text-muted)">No lab results recorded</td></tr></tbody></table></div>
+      </div>
+<div class="tab-content" id="dtab-radiology-doctor">
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title">Radiology Results</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-radiology-result')"><i class="ti ti-plus" aria-hidden="true"></i> Add Result</button>
+        </div>
+        <div class="table-card"><table><thead><tr><th>Scan Type</th><th>Date</th><th>Result</th></tr></thead><tbody><tr><td colspan="3" style="text-align:center;padding:24px;color:var(--text-muted)">No radiology results recorded</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- USERS PAGE -->
+    <div class="page" id="page-users">
+      <div class="section-header">
+        <div class="section-title">Patients</div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-user')"><i class="ti ti-plus" aria-hidden="true"></i> Add Patient</button>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="search-input" type="text" placeholder="Search by name or phone..."/>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>Gender</th><th>DOB</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>001</td><td>Ahmed Khalil</td><td>01023456789</td><td>ahmed@mail.com</td><td>M</td><td>1995-03-12</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="showPage('user-detail',null)">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-user')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Ahmed Khalil')">Suspend</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>002</td><td>Sara Hassan</td><td>01134567890</td><td>sara@mail.com</td><td>F</td><td>1998-07-22</td><td><span class="badge suspended"><span class="badge-dot-sm" style="background:#777777"></span>Suspended</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="showPage('user-detail',null)">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-user')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Sara Hassan')">Activate</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>003</td><td>Lina Mohamed</td><td>01245678901</td><td>lina@mail.com</td><td>F</td><td>2001-11-05</td><td><span class="badge active"><span class="badge-dot-sm"></span>Active</span></td><td><div class="table-actions"><button class="tbl-btn view" onclick="showPage('user-detail',null)">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-user')">Edit</button><button class="tbl-btn suspend" onclick="openSuspendConfirm('Lina Mohamed')">Suspend</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USER DETAIL PAGE -->
+    <div class="page" id="page-user-detail">
+      <div style="margin-bottom:16px">
+        <button class="btn btn-secondary" onclick="showPage('users',null)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back to Patients</button>
+      </div>
+      <div class="detail-header">
+        <div class="detail-avatar">AK</div>
+        <div>
+          <div class="detail-name">Ahmed Khalil</div>
+          <div class="detail-meta">ID: 001 &nbsp;·&nbsp; National ID: 29503124001234 &nbsp;·&nbsp; <span class="badge active" style="vertical-align:middle"><span class="badge-dot-sm"></span>Active</span></div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-item-label">Phone</div><div class="info-item-value">01023456789</div></div>
+        <div class="info-item"><div class="info-item-label">Email</div><div class="info-item-value">ahmed@mail.com</div></div>
+        <div class="info-item"><div class="info-item-label">Gender</div><div class="info-item-value">Male</div></div>
+        <div class="info-item"><div class="info-item-label">Date of Birth</div><div class="info-item-value">Mar 12, 1995</div></div>
+        <div class="info-item"><div class="info-item-label">Blood Type</div><div class="info-item-value">O+</div></div>
+        <div class="info-item"><div class="info-item-label">Address</div><div class="info-item-value">Cairo, Egypt</div></div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this,'utab-history')">Medical History</button>
+        <button class="tab-btn" onclick="switchTab(this,'utab-prescriptions')">Prescriptions</button>
+        <button class="tab-btn" onclick="switchTab(this,'utab-appointments')">Appointments</button>
+        <button class="tab-btn" onclick="switchTab(this,'utab-diseases')">Chronic Diseases</button>
+        <button class="tab-btn" onclick="switchTab(this,'utab-allergies')">Allergies</button>
+        <button class="tab-btn" onclick="switchTab(this,'utab-lab')">Lab Results</button>
+        <button class="tab-btn" onclick="switchTab(this,'utab-radiology')">Radiology</button>
+      </div>
+      <div class="tab-content active" id="utab-history">
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title">Medical History</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-medical-history')"><i class="ti ti-plus" aria-hidden="true"></i> Add Record</button>
+        </div>
+        <div class="table-card"><table><thead><tr><th>Date</th><th>Condition</th><th>Notes</th></tr></thead><tbody><tr><td>2023-01-15</td><td>Seasonal Flu</td><td>Recovered fully</td></tr><tr><td>2024-06-02</td><td>Mild Anemia</td><td>Iron supplements prescribed</td></tr></tbody></table></div>
+      </div>
+      <div class="tab-content" id="utab-prescriptions">
+        <div class="table-card"><table><thead><tr><th>Date</th><th>Doctor</th><th>Prescription Details</th></tr></thead><tbody><tr><td>Jun 4, 2026</td><td>Dr. Mona</td><td>Aspirin 100mg, Omega-3, Vitamin D</td></tr></tbody></table></div>
+      </div>
+      <div class="tab-content" id="utab-appointments">
+        <div class="table-card"><table><thead><tr><th>Date</th><th>Time</th><th>Doctor</th><th>Clinic</th><th>Status</th></tr></thead><tbody><tr><td>Jun 5, 2026</td><td>10:00 AM</td><td>Dr. Mona</td><td>City Clinic</td><td><span class="badge active"><span class="badge-dot-sm"></span>Confirmed</span></td></tr></tbody></table></div>
+      </div>
+      <div class="tab-content" id="utab-diseases">
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title">Chronic Diseases</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-chronic-disease')"><i class="ti ti-plus" aria-hidden="true"></i> Add Disease</button>
+        </div>
+        <div class="table-card"><table><thead><tr><th>Disease Name</th><th>Notes</th></tr></thead><tbody><tr><td colspan="2" style="text-align:center;padding:24px;color:var(--text-muted)">No chronic diseases recorded</td></tr></tbody></table></div>
+      </div>
+      <div class="tab-content" id="utab-allergies">
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title">Allergies</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-allergy')"><i class="ti ti-plus" aria-hidden="true"></i> Add Allergy</button>
+        </div>
+        <div class="table-card"><table><thead><tr><th>Allergy</th><th>Notes</th></tr></thead><tbody><tr><td>Penicillin</td><td>Severe reaction</td></tr></tbody></table></div>
+      </div>
+      <div class="tab-content" id="utab-lab">
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title">Lab Results</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-lab-result')"><i class="ti ti-plus" aria-hidden="true"></i> Add Result</button>
+        </div>
+        <div class="table-card"><table><thead><tr><th>Test Name</th><th>Date</th><th>Result</th></tr></thead><tbody><tr><td>CBC</td><td>2026-05-20</td><td>Normal</td></tr></tbody></table></div>
+      </div>
+      <div class="tab-content" id="utab-radiology">
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title">Radiology Results</div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-radiology-result')"><i class="ti ti-plus" aria-hidden="true"></i> Add Result</button>
+        </div>
+        <div class="table-card"><table><thead><tr><th>Scan Type</th><th>Date</th><th>Result</th></tr></thead><tbody><tr><td colspan="3" style="text-align:center;padding:24px;color:var(--text-muted)">No radiology results</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- NON-REGISTERED PAGE -->
+    <div class="page" id="page-non-registered">
+      <div class="section-header">
+        <div class="section-title">Non-Registered Users</div>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="search-input" type="text" placeholder="Search by name or phone..."/>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Appointments Count</th><th>Created By</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>001</td><td>Mohamed Ali</td><td>01056781234</td><td>3</td><td>Dr. Mona Saad</td><td><button class="tbl-btn view" onclick="openModal('modal-nonreg-detail')">View</button></td></tr>
+            <tr><td>002</td><td>Nadia Samy</td><td>01167892345</td><td>1</td><td>Dr. Omar Fathi</td><td><button class="tbl-btn view" onclick="openModal('modal-nonreg-detail')">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MEDICAL CONTENT PAGE -->
+    <div class="page" id="page-medical-content">
+      <div class="section-header">
+        <div class="section-title">Medical Content</div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-content')"><i class="ti ti-plus" aria-hidden="true"></i> Add Content</button>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="search-input" type="text" placeholder="Search by title or category..."/>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Title</th><th>Category</th><th>Author</th><th>Published</th><th>Source</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>001</td><td>Healthy Heart Tips</td><td>Cardiology</td><td>Dr. Mona Saad</td><td>Jun 1, 2026</td><td>WHO</td><td><div class="table-actions"><button class="tbl-btn view" onclick="openModal('modal-view-content')">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-content')">Update</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>002</td><td>Skin Care in Summer</td><td>Dermatology</td><td>Dr. Omar Fathi</td><td>May 28, 2026</td><td>NHS</td><td><div class="table-actions"><button class="tbl-btn view" onclick="openModal('modal-view-content')">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-content')">Update</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+            <tr><td>003</td><td>Child Vaccination Guide</td><td>Pediatrics</td><td>Dr. Rania Khaled</td><td>May 20, 2026</td><td>MOH Egypt</td><td><div class="table-actions"><button class="tbl-btn view" onclick="openModal('modal-view-content')">View</button><button class="tbl-btn edit" onclick="openModal('modal-edit-content')">Update</button><button class="tbl-btn delete" onclick="openModal('modal-confirm')">Delete</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS PAGE -->
+    <div class="page" id="page-appointments">
+      <div class="section-header">
+        <div class="section-title">All Appointments</div>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="search-input" type="text" placeholder="Search appointments..."/>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Clinic</th><th>Date</th><th>Status</th><th>Prescription</th></tr></thead>
+          <tbody>
+            <tr><td>001</td><td>Ahmed Khalil</td><td>Dr. Mona</td><td>City Clinic</td><td>Jun 5, 2026</td><td><span class="badge active"><span class="badge-dot-sm"></span>Confirmed</span></td><td>Yes</td></tr>
+            <tr><td>002</td><td>Sara Hassan</td><td>Dr. Omar</td><td>Care Plus</td><td>Jun 4, 2026</td><td><span class="badge suspended"><span class="badge-dot-sm" style="background:#777777"></span>Canceled</span></td><td>No</td></tr>
+            <tr><td>003</td><td>Lina Mohamed</td><td>Dr. Rania</td><td>HealthHub</td><td>Jun 6, 2026</td><td><span class="badge" style="background:#dfdfdf;color:#444444">Pending</span></td><td>No</td></tr>
+            <tr><td>004</td><td>Hassan Ahmed</td><td>Dr. Khaled</td><td>City Clinic</td><td>Jun 6, 2026</td><td><span class="badge active"><span class="badge-dot-sm"></span>Confirmed</span></td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS PAGE -->
+    <div class="page" id="page-notifications">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
+        <div class="notif-form">
+          <div class="section-title" style="margin-bottom:20px">Send Notification</div>
+          <div class="form-group" style="margin-bottom:16px">
+            <div class="form-label">Send To <span class="req">*</span></div>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="notif-type" value="all" checked onchange="toggleNotifId(this)"> All Users</label>
+              <label class="radio-label"><input type="radio" name="notif-type" value="user" onchange="toggleNotifId(this)"> Patients</label>
+              <label class="radio-label"><input type="radio" name="notif-type" value="doctor" onchange="toggleNotifId(this)"> Doctors</label>
+              <label class="radio-label"><input type="radio" name="notif-type" value="admin-clinic" onchange="toggleNotifId(this)"> Clinic Admins</label>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px;display:none" id="notif-id-group">
+            <div class="form-label">User ID <span style="font-size:11px;color:var(--text-muted)">(optional — leave blank to send to all in group)</span></div>
+            <input type="text" class="form-control" placeholder="Enter user ID..."/>
+          </div>
+          <div class="form-group" style="margin-bottom:16px">
+            <div class="form-label">Title <span class="req">*</span></div>
+            <input type="text" class="form-control" placeholder="Notification title"/>
+          </div>
+          <div class="form-group" style="margin-bottom:20px">
+            <div class="form-label">Body <span class="req">*</span></div>
+            <textarea class="form-control" placeholder="Notification message..."></textarea>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="showToast('Notification sent successfully!')"><i class="ti ti-send" aria-hidden="true"></i> Send Notification</button>
+        </div>
+        <div>
+          <div class="section-title" style="margin-bottom:16px">Sent Notifications</div>
+          <div class="table-card">
+            <table>
+              <thead><tr><th>#</th><th>Sent To</th><th>Title</th><th>Date</th></tr></thead>
+              <tbody>
+                <tr><td>001</td><td>All Users</td><td>System Maintenance</td><td>Jun 1</td></tr>
+                <tr><td>002</td><td>Doctors</td><td>New Feature Update</td><td>May 28</td></tr>
+                <tr><td>003</td><td>Patient ID: 001</td><td>Appointment Reminder</td><td>May 25</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div class="page" id="page-contact">
+      <div class="section-header">
+        <div class="section-title">Contact Information</div>
+      </div>
+      <div style="max-width:560px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);background:#fafafa;display:flex;align-items:center;gap:8px">
+            <i class="ti ti-address-book" style="font-size:18px;color:var(--text-secondary)" aria-hidden="true"></i>
+            <span style="font-size:14px;font-weight:600;color:var(--text-secondary)">App Contact Details</span>
+          </div>
+          <div style="padding:24px;display:flex;flex-direction:column;gap:20px">
+
+            <!-- WhatsApp -->
+            <div class="form-group">
+              <div class="form-label">
+                <i class="ti ti-brand-whatsapp" style="font-size:15px;vertical-align:middle;margin-right:4px" aria-hidden="true"></i>
+                WhatsApp <span class="req">*</span>
+              </div>
+              <input class="form-control" id="contact-whatsapp" type="tel" placeholder="e.g. 01XXXXXXXXX" value="01012345678"
+                oninput="clearErr('err-whatsapp')"/>
+              <div class="form-error" id="err-whatsapp">Invalid WhatsApp number</div>
+            </div>
+
+            <!-- Phone -->
+            <div class="form-group">
+              <div class="form-label">
+                <i class="ti ti-phone" style="font-size:15px;vertical-align:middle;margin-right:4px" aria-hidden="true"></i>
+                Phone <span class="req">*</span>
+              </div>
+              <input class="form-control" id="contact-phone" type="tel" placeholder="e.g. 01XXXXXXXXX" value="01098765432"
+                oninput="clearErr('err-phone')"/>
+              <div class="form-error" id="err-phone">Invalid phone number</div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <div class="form-label">
+                <i class="ti ti-mail" style="font-size:15px;vertical-align:middle;margin-right:4px" aria-hidden="true"></i>
+                Email
+              </div>
+              <input class="form-control" id="contact-email" type="email" placeholder="e.g. support@3ilajak.com" value="support@3ilajak.com"
+                oninput="clearErr('err-email')"/>
+              <div class="form-error" id="err-email">Invalid email format</div>
+            </div>
+
+            <!-- Facebook -->
+            <div class="form-group">
+              <div class="form-label">
+                <i class="ti ti-brand-facebook" style="font-size:15px;vertical-align:middle;margin-right:4px" aria-hidden="true"></i>
+                Facebook
+              </div>
+              <input class="form-control" id="contact-facebook" type="text" placeholder="e.g. https://facebook.com/3ilajak" value="https://facebook.com/3ilajak"/>
+            </div>
+
+            <div style="padding-top:4px;border-top:1px solid var(--border);display:flex;justify-content:flex-end">
+              <button class="btn btn-primary" onclick="saveContact()">
+                <i class="ti ti-device-floppy" aria-hidden="true"></i> Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- =============== MODALS =============== -->
+
+<!-- ADD ADMIN -->
+<div class="modal-overlay" id="modal-add-admin">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Admin</div>
+      <button class="modal-close" onclick="closeModal('modal-add-admin')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Name <span class="req">*</span></div><input class="form-control" type="text" placeholder="Full name"/></div>
+        <div class="form-group"><div class="form-label">Email <span class="req">*</span></div><input class="form-control" type="email" placeholder="admin@email.com"/></div>
+        <div class="form-group"><div class="form-label">Password <span class="req">*</span></div><input class="form-control" type="password" placeholder="Min 8 characters"/></div>
+        <div class="form-group"><div class="form-label">Status <span class="req">*</span></div><select class="form-control"><option value="">Select status</option><option>Active</option><option>Suspended</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-admin')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-add-admin');showToast('Admin added successfully!')">Add Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ADMIN -->
+<div class="modal-overlay" id="modal-edit-admin">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Admin</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-admin')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Name</div><input class="form-control" type="text" value="Abdelhamed Elhadad"/></div>
+        <div class="form-group"><div class="form-label">Email</div><input class="form-control" type="email" value="a.elhadad@3ilajak.com"/></div>
+        <div class="form-group"><div class="form-label">Password</div><input class="form-control" type="password" placeholder="Leave blank to keep current"/></div>
+        <div class="form-group"><div class="form-label">Status</div><select class="form-control"><option selected>Active</option><option>Suspended</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-admin')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-edit-admin');showToast('Admin updated successfully!')">Update Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CLINIC ADMIN -->
+<div class="modal-overlay" id="modal-add-clinic-admin">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Clinic Admin</div>
+      <button class="modal-close" onclick="closeModal('modal-add-clinic-admin')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Name <span class="req">*</span></div><input class="form-control" type="text" placeholder="Full name"/></div>
+        <div class="form-group"><div class="form-label">Email <span class="req">*</span></div><input class="form-control" type="email" placeholder="admin@clinic.com"/></div>
+        <div class="form-group"><div class="form-label">Password <span class="req">*</span></div><input class="form-control" type="password" placeholder="Min 8 characters"/></div>
+        <div class="form-group"><div class="form-label">Status <span class="req">*</span></div><select class="form-control"><option value="">Select status</option><option>Active</option><option>Suspended</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-clinic-admin')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-add-clinic-admin');showToast('Clinic admin added!')">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CLINIC ADMIN -->
+<div class="modal-overlay" id="modal-edit-clinic-admin">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Clinic Admin</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-clinic-admin')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Full Name</div><input class="form-control" type="text" value="Fatima Youssef"/></div>
+        <div class="form-group"><div class="form-label">Email</div><input class="form-control" type="email" value="f.youssef@cityclinic.com"/></div>
+        <div class="form-group"><div class="form-label">Phone</div><input class="form-control" type="tel" value="01012340001"/></div>
+        <div class="form-group"><div class="form-label">Password</div><input class="form-control" type="password" placeholder="Leave blank to keep current"/></div>
+        <div class="form-group"><div class="form-label">Clinic</div><select class="form-control"><option selected>City Clinic</option><option>Care Plus</option><option>HealthHub</option></select></div>
+        <div class="form-group"><div class="form-label">Status</div><select class="form-control"><option selected>Active</option><option>Suspended</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-clinic-admin')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-edit-clinic-admin');showToast('Clinic admin updated successfully!')">Update Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CLINIC -->
+<div class="modal-overlay" id="modal-add-clinic">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Clinic</div>
+      <button class="modal-close" onclick="closeModal('modal-add-clinic')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Clinic Name <span class="req">*</span></div><input class="form-control" type="text" placeholder="Clinic name"/></div>
+        <div class="form-group"><div class="form-label">Max Doctors <span class="req">*</span></div><input class="form-control" type="number" min="1" placeholder="e.g. 20"/></div>
+        <div class="form-group full"><div class="form-label">Address <span class="req">*</span></div><input class="form-control" type="text" placeholder="Full address (min 3 words)"/></div>
+        <div class="form-group"><div class="form-label">Status <span class="req">*</span></div><select class="form-control"><option value="">Select status</option><option>Active</option><option>Suspended</option></select></div>
+        <div class="form-group"><div class="form-label">Payment Date <span class="req">*</span></div><select class="form-control"><option value="">Select day</option><script>for(let i=1;i<=28;i++)document.write('<option>'+i+'</option>');</script></select></div>
+        <div class="form-group"><div class="form-label">Clinic Admin <span class="req">*</span></div><select class="form-control"><option value="">Select admin</option><option>Fatima Youssef</option><option>Tarek Mansour</option></select></div>
+        <div class="form-group"><div class="form-label">Doctors</div><select class="form-control" multiple size="3"><option>Dr. Mona Saad</option><option>Dr. Omar Fathi</option><option>Dr. Rania Khaled</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-clinic')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-add-clinic');showToast('Clinic added successfully!')">Add Clinic</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CLINIC -->
+<div class="modal-overlay" id="modal-edit-clinic">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Clinic</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-clinic')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Clinic Name</div><input class="form-control" value="City Clinic"/></div>
+        <div class="form-group"><div class="form-label">Max Doctors</div><input class="form-control" type="number" value="20"/></div>
+        <div class="form-group full"><div class="form-label">Address</div><input class="form-control" value="Downtown Cairo"/></div>
+        <div class="form-group"><div class="form-label">Status</div><select class="form-control"><option selected>Active</option><option>Suspended</option></select></div>
+        <div class="form-group"><div class="form-label">Payment Date</div><select class="form-control"><option>1</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-clinic')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-edit-clinic');showToast('Clinic updated!')">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ADMIN TO CLINIC -->
+<div class="modal-overlay" id="modal-add-admin-clinic">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Admin to Clinic</div>
+      <button class="modal-close" onclick="closeModal('modal-add-admin-clinic')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Full Name <span class="req">*</span></div><input class="form-control" type="text" placeholder="Admin full name"/></div>
+        <div class="form-group"><div class="form-label">Phone <span class="req">*</span></div><input class="form-control" type="tel" placeholder="01XXXXXXXXX"/></div>
+        <div class="form-group"><div class="form-label">Email <span class="req">*</span></div><input class="form-control" type="email" placeholder="admin@clinic.com"/></div>
+        <div class="form-group"><div class="form-label">Password <span class="req">*</span></div><input class="form-control" type="password" placeholder="Min 8 characters"/></div>
+        <div class="form-group"><div class="form-label">National ID <span class="req">*</span></div><input class="form-control" placeholder="14-digit ID"/></div>
+        <div class="form-group"><div class="form-label">Gender <span class="req">*</span></div><select class="form-control"><option value="">Select gender</option><option>Male</option><option>Female</option></select></div>
+        <div class="form-group"><div class="form-label">Date of Birth</div><input class="form-control" type="date"/></div>
+        <div class="form-group"><div class="form-label">Status <span class="req">*</span></div><select class="form-control"><option value="">Select status</option><option selected>Active</option><option>Suspended</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-admin-clinic')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-add-admin-clinic');showToast('Admin added to clinic successfully!')">Add Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CLINIC ADMIN -->
+<div class="modal-overlay" id="modal-edit-admin-clinic">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Clinic Admin</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-admin-clinic')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Full Name</div><input class="form-control" value="Fatima Youssef"/></div>
+        <div class="form-group"><div class="form-label">Phone</div><input class="form-control" value="01012340001"/></div>
+        <div class="form-group"><div class="form-label">Email</div><input class="form-control" value="fatima@cityclinic.com"/></div>
+        <div class="form-group"><div class="form-label">Password</div><input class="form-control" type="password" placeholder="Leave blank to keep current"/></div>
+        <div class="form-group"><div class="form-label">National ID</div><input class="form-control" value="29001015009999" readonly style="background:var(--bg);color:var(--text-muted)"/></div>
+        <div class="form-group"><div class="form-label">Status</div><select class="form-control"><option selected>Active</option><option>Suspended</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-admin-clinic')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-edit-admin-clinic');showToast('Admin updated successfully!')">Update Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD DOCTOR TO CLINIC -->
+<div class="modal-overlay" id="modal-add-doctor-clinic">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Doctor to Clinic</div>
+      <button class="modal-close" onclick="closeModal('modal-add-doctor-clinic')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">Doctors registered in the system and not assigned to this clinic:</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:13px"><input type="radio" name="add-doc"/> Dr. Rania Khaled – Pediatrics</label>
+        <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:13px"><input type="radio" name="add-doc"/> Dr. Khaled Hassan – Orthopedics</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-doctor-clinic')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-add-doctor-clinic');showToast('Doctor added to clinic!')">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD DOCTOR -->
+<div class="modal-overlay" id="modal-add-doctor">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Doctor</div>
+      <button class="modal-close" onclick="closeModal('modal-add-doctor')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Full Name <span class="req">*</span></div><input class="form-control" type="text" placeholder="Dr. Full Name"/></div>
+        <div class="form-group"><div class="form-label">Phone <span class="req">*</span></div><input class="form-control" type="tel" placeholder="01XXXXXXXXX"/></div>
+        <div class="form-group"><div class="form-label">Email <span class="req">*</span></div><input class="form-control" type="email" placeholder="doctor@email.com"/></div>
+        <div class="form-group"><div class="form-label">Password <span class="req">*</span></div><input class="form-control" type="password" placeholder="Min 8 characters"/></div>
+        <div class="form-group"><div class="form-label">National ID <span class="req">*</span></div><input class="form-control" placeholder="14-digit ID"/></div>
+        <div class="form-group"><div class="form-label">Specialization <span class="req">*</span></div><input class="form-control" placeholder="e.g. Cardiology"/></div>
+        <div class="form-group"><div class="form-label">Gender <span class="req">*</span></div><select class="form-control"><option value="">Select gender</option><option>Male</option><option>Female</option></select></div>
+        <div class="form-group"><div class="form-label">Date of Birth <span class="req">*</span></div><input class="form-control" type="date"/></div>
+        <div class="form-group"><div class="form-label">Blood Type</div><select class="form-control"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+        <div class="form-group"><div class="form-label">Status <span class="req">*</span></div><select class="form-control"><option value="">Select status</option><option>Active</option><option>Suspended</option></select></div>
+        <div class="form-group"><div class="form-label">Address</div><input class="form-control" placeholder="Home address"/></div>
+        <div class="form-group full"><div class="form-label">Medical License Image <span class="req">*</span></div><input class="form-control" type="file" accept="image/*" style="height:auto;padding:6px 12px"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-doctor')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-add-doctor');showToast('Doctor added successfully!')">Add Doctor</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT DOCTOR -->
+<div class="modal-overlay" id="modal-edit-doctor">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Doctor</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-doctor')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">National ID</div><input class="form-control" value="29001015001234" readonly style="background:var(--bg);color:var(--text-muted)"/></div>
+        <div class="form-group"><div class="form-label">Full Name</div><input class="form-control" value="Dr. Mona Saad"/></div>
+        <div class="form-group"><div class="form-label">Phone</div><input class="form-control" value="01012345678"/></div>
+        <div class="form-group"><div class="form-label">Email</div><input class="form-control" value="mona@3ilajak.com"/></div>
+        <div class="form-group"><div class="form-label">Password</div><input class="form-control" type="password" placeholder="Leave blank to keep current"/></div>
+        <div class="form-group"><div class="form-label">Specialization</div><input class="form-control" value="Cardiology"/></div>
+        <div class="form-group"><div class="form-label">Status</div><select class="form-control"><option selected>Active</option><option>Suspended</option></select></div>
+        <div class="form-group"><div class="form-label">Medical License Image</div><input class="form-control" type="file" accept="image/*" style="height:auto;padding:6px 12px"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-doctor')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-edit-doctor');showToast('Doctor updated!')">Update Doctor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD USER -->
+<div class="modal-overlay" id="modal-add-user">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Patient</div>
+      <button class="modal-close" onclick="closeModal('modal-add-user')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">Full Name <span class="req">*</span></div><input class="form-control" placeholder="Patient name"/></div>
+        <div class="form-group"><div class="form-label">Phone <span class="req">*</span></div><input class="form-control" type="tel" placeholder="01XXXXXXXXX"/></div>
+        <div class="form-group"><div class="form-label">Email <span class="req">*</span></div><input class="form-control" type="email" placeholder="patient@email.com"/></div>
+        <div class="form-group"><div class="form-label">Password <span class="req">*</span></div><input class="form-control" type="password" placeholder="Min 8 characters"/></div>
+        <div class="form-group"><div class="form-label">National ID <span class="req">*</span></div><input class="form-control" placeholder="14-digit ID"/></div>
+        <div class="form-group"><div class="form-label">Gender <span class="req">*</span></div><select class="form-control"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+        <div class="form-group"><div class="form-label">Date of Birth <span class="req">*</span></div><input class="form-control" type="date"/></div>
+        <div class="form-group"><div class="form-label">Blood Type</div><select class="form-control"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+        <div class="form-group"><div class="form-label">Status <span class="req">*</span></div><select class="form-control"><option value="">Select status</option><option>Active</option><option>Suspended</option></select></div>
+        <div class="form-group"><div class="form-label">Address</div><input class="form-control" placeholder="Home address"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-user')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-add-user');showToast('Patient added successfully!')">Add Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT USER -->
+<div class="modal-overlay" id="modal-edit-user">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Patient</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-user')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><div class="form-label">National ID</div><input class="form-control" value="29503124001234" readonly style="background:var(--bg);color:var(--text-muted)"/></div>
+        <div class="form-group"><div class="form-label">Full Name</div><input class="form-control" value="Ahmed Khalil"/></div>
+        <div class="form-group"><div class="form-label">Phone</div><input class="form-control" value="01023456789"/></div>
+        <div class="form-group"><div class="form-label">Email</div><input class="form-control" value="ahmed@mail.com"/></div>
+        <div class="form-group"><div class="form-label">Password</div><input class="form-control" type="password" placeholder="Leave blank to keep current"/></div>
+        <div class="form-group"><div class="form-label">Status</div><select class="form-control"><option selected>Active</option><option>Suspended</option></select></div>
+        <div class="form-group"><div class="form-label">Blood Type</div><select class="form-control"><option>O+</option></select></div>
+        <div class="form-group"><div class="form-label">Address</div><input class="form-control" value="Cairo, Egypt"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-user')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-edit-user');showToast('Patient updated!')">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MEDICAL CONTENT -->
+<div class="modal-overlay" id="modal-add-content">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Medical Content</div>
+      <button class="modal-close" onclick="closeModal('modal-add-content')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid single">
+        <div class="form-group"><div class="form-label">Title <span class="req">*</span></div><input class="form-control" placeholder="Min 3 characters"/></div>
+        <div class="form-group"><div class="form-label">Category <span class="req">*</span></div><input class="form-control" placeholder="e.g. Cardiology"/></div>
+        <div class="form-group"><div class="form-label">Author <span class="req">*</span></div><input class="form-control" placeholder="Min 10 characters"/></div>
+        <div class="form-group"><div class="form-label">Source <span class="req">*</span></div><input class="form-control" placeholder="e.g. WHO, NHS..."/></div>
+        <div class="form-group"><div class="form-label">Content <span class="req">*</span></div><textarea class="form-control" style="height:120px" placeholder="Min 150 characters..."></textarea></div>
+        <div class="form-group"><div class="form-label">Images / Video</div><input class="form-control" type="file" accept="image/*,video/*" multiple style="height:auto;padding:6px 12px"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-content')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-add-content');showToast('Content added!')">Add Content</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW CONTENT -->
+<div class="modal-overlay" id="modal-view-content">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">View Content</div>
+      <button class="modal-close" onclick="closeModal('modal-view-content')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;gap:10px">
+        <div class="info-item"><div class="info-item-label">Title</div><div class="info-item-value">Healthy Heart Tips</div></div>
+        <div class="info-item"><div class="info-item-label">Category</div><div class="info-item-value">Cardiology</div></div>
+        <div class="info-item"><div class="info-item-label">Author</div><div class="info-item-value">Dr. Mona Saad</div></div>
+        <div class="info-item"><div class="info-item-label">Published</div><div class="info-item-value">Jun 1, 2026</div></div>
+        <div class="info-item"><div class="info-item-label">Source</div><div class="info-item-value">WHO</div></div>
+        <div class="info-item"><div class="info-item-label">Content</div><div class="info-item-value" style="font-size:13px;line-height:1.6;color:var(--text-secondary)">Regular exercise, a balanced diet, and avoiding smoking are the key pillars of a healthy heart. Aim for at least 150 minutes of moderate activity per week...</div></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-view-content')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CONTENT -->
+<div class="modal-overlay" id="modal-edit-content">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Medical Content</div>
+      <button class="modal-close" onclick="closeModal('modal-edit-content')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid single">
+        <div class="form-group"><div class="form-label">Title</div><input class="form-control" value="Healthy Heart Tips"/></div>
+        <div class="form-group"><div class="form-label">Category</div><input class="form-control" value="Cardiology"/></div>
+        <div class="form-group"><div class="form-label">Author</div><input class="form-control" value="Dr. Mona Saad"/></div>
+        <div class="form-group"><div class="form-label">Source</div><input class="form-control" value="WHO"/></div>
+        <div class="form-group"><div class="form-label">Content</div><textarea class="form-control" style="height:120px">Regular exercise, a balanced diet, and avoiding smoking...</textarea></div>
+        <div class="form-group"><div class="form-label">Add Images / Video</div><input class="form-control" type="file" accept="image/*,video/*" multiple style="height:auto;padding:6px 12px"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-content')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-edit-content');showToast('Content updated!')">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- NON-REGISTERED DETAIL -->
+<div class="modal-overlay" id="modal-nonreg-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Non-Registered User Details</div>
+      <button class="modal-close" onclick="closeModal('modal-nonreg-detail')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <div class="info-item" style="flex:1"><div class="info-item-label">Name</div><div class="info-item-value">Mohamed Ali</div></div>
+        <div class="info-item" style="flex:1"><div class="info-item-label">Phone</div><div class="info-item-value">01056781234</div></div>
+      </div>
+      <div class="section-title" style="margin-bottom:10px">Appointments</div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>#</th><th>Date</th><th>Doctor</th><th>Prescription</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>May 10, 2026</td><td>Dr. Omar</td><td>Antibiotics 500mg</td></tr>
+            <tr><td>2</td><td>Apr 3, 2026</td><td>Dr. Mona</td><td>Vitamin C, Rest</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nonreg-detail')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title">Confirm Deletion</div>
+      <button class="modal-close" onclick="closeModal('modal-confirm')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--text-secondary)">Are you sure you want to delete this record? This action cannot be undone.</p>
+      <div class="confirm-btns">
+        <button class="btn btn-secondary" onclick="closeModal('modal-confirm')">Cancel</button>
+        <button class="btn" style="background:#777777;color:#fff" onclick="closeModal('modal-confirm');showToast('Record deleted.')">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM SUSPEND -->
+<div class="modal-overlay" id="modal-suspend-confirm">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title" style="display:flex;align-items:center;gap:8px">
+        <i class="ti ti-lock" style="font-size:18px" aria-hidden="true"></i>
+        Confirm Suspension
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-suspend-confirm')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <div style="width:44px;height:44px;border-radius:50%;background:#e8e8e8;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;color:#555">
+          <i class="ti ti-user-off" aria-hidden="true"></i>
+        </div>
+        <div>
+          <p style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:6px">Suspend <span id="suspend-name">this admin</span>?</p>
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.6">This will prevent them from accessing the system. You can reactivate them at any time from the admin list.</p>
+        </div>
+      </div>
+      <div class="confirm-btns">
+        <button class="btn btn-secondary" onclick="closeModal('modal-suspend-confirm')">Cancel</button>
+        <button class="btn" style="background:#111111;color:#fff" onclick="closeModal('modal-suspend-confirm');showToast('Account suspended successfully.')">
+          <i class="ti ti-lock" aria-hidden="true"></i> Suspend
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW ADMIN MODAL (logs style) -->
+<div class="modal-overlay" id="modal-view-admin">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <div class="modal-title" style="display:flex;align-items:center;gap:8px">
+        <i class="ti ti-list-details" style="font-size:18px" aria-hidden="true"></i>
+        Activity Logs — Abdelhamed Elhadad
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-view-admin')">&#x2715;</button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div style="padding:10px 20px;background:#fafafa;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+        <span style="font-size:12px;color:var(--text-muted)">System Admin</span>
+        <span style="font-size:12px;color:var(--text-muted)">·</span>
+        <span style="font-size:12px;color:var(--text-muted)">a.elhadad@3ilajak.com</span>
+        <span style="font-size:12px;color:var(--text-muted)">·</span>
+        <span class="badge active" style="font-size:11px"><span class="badge-dot-sm"></span>Active</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead>
+            <tr style="background:#f0f0f0;border-bottom:2px solid var(--border)">
+              <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">#</th>
+              <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">Action</th>
+              <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">Details</th>
+              <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">Date &amp; Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:11px 16px">001</td><td style="padding:11px 16px"><span class="badge active" style="font-size:11px">Login</span></td><td style="padding:11px 16px;color:var(--text-secondary)">Admin logged in</td><td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 8, 2026 — 08:50 AM</td></tr>
+            <tr style="border-bottom:1px solid var(--border);background:#f9f9f9"><td style="padding:11px 16px">002</td><td style="padding:11px 16px"><span class="badge" style="background:#e4e4e4;color:#333;font-size:11px">Add</span></td><td style="padding:11px 16px;color:var(--text-secondary)">Added new clinic admin: Fatima Youssef</td><td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 8, 2026 — 09:05 AM</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:11px 16px">003</td><td style="padding:11px 16px"><span class="badge" style="background:#e4e4e4;color:#333;font-size:11px">Edit</span></td><td style="padding:11px 16px;color:var(--text-secondary)">Updated contact info — WhatsApp & Email</td><td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 7, 2026 — 03:12 PM</td></tr>
+            <tr style="border-bottom:1px solid var(--border);background:#f9f9f9"><td style="padding:11px 16px">004</td><td style="padding:11px 16px"><span class="badge" style="background:#dfdfdf;color:#555;font-size:11px">Suspend</span></td><td style="padding:11px 16px;color:var(--text-secondary)">Suspended doctor: Dr. Rania Khaled</td><td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 7, 2026 — 11:40 AM</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:11px 16px">005</td><td style="padding:11px 16px"><span class="badge" style="background:#e4e4e4;color:#333;font-size:11px">Add</span></td><td style="padding:11px 16px;color:var(--text-secondary)">Added new clinic: HealthHub</td><td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 6, 2026 — 02:20 PM</td></tr>
+            <tr style="background:#f9f9f9"><td style="padding:11px 16px">006</td><td style="padding:11px 16px"><span class="badge active" style="font-size:11px">Login</span></td><td style="padding:11px 16px;color:var(--text-secondary)">Admin logged in</td><td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 6, 2026 — 09:00 AM</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-view-admin')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="modal-profile">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title">My Profile</div>
+      <button class="modal-close" onclick="closeModal('modal-profile')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)">
+        <div style="width:64px;height:64px;border-radius:50%;background:#e4e4e4;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:#333;flex-shrink:0">AE</div>
+        <div>
+          <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700">Abdelhamed Elhadad</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px">Super Admin &nbsp;·&nbsp; <span class="badge active" style="vertical-align:middle;font-size:11px"><span class="badge-dot-sm"></span>Active</span></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+        <div class="info-item"><div class="info-item-label">Email</div><div class="info-item-value" style="font-size:13px">a.elhadad@3ilajak.com</div></div>
+        <div class="info-item"><div class="info-item-label">Phone</div><div class="info-item-value" style="font-size:13px">01012345678</div></div>
+        <div class="info-item"><div class="info-item-label">Last Login</div><div class="info-item-value" style="font-size:13px">Jun 8, 2026 — 08:50 AM</div></div>
+        <div class="info-item"><div class="info-item-label">Member Since</div><div class="info-item-value" style="font-size:13px">Jan 10, 2025</div></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="closeModal('modal-profile');openModal('modal-edit-profile')">
+        <i class="ti ti-pencil" aria-hidden="true"></i> Edit Profile
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="modal-edit-profile">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-header">
+      <div class="modal-title" style="display:flex;align-items:center;gap:8px">
+        <i class="ti ti-pencil" style="font-size:16px" aria-hidden="true"></i> Edit Profile
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-edit-profile')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid single" style="display:flex;flex-direction:column;gap:16px">
+        <div class="form-group">
+          <div class="form-label">Phone <span class="req">*</span></div>
+          <input class="form-control" id="profile-phone" type="tel" value="01012345678" placeholder="01XXXXXXXXX" oninput="clearProfileErr('profile-phone-err')"/>
+          <div class="form-error" id="profile-phone-err">Invalid Egyptian phone number</div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Email <span class="req">*</span></div>
+          <input class="form-control" id="profile-email" type="email" value="a.elhadad@3ilajak.com" placeholder="email@example.com" oninput="clearProfileErr('profile-email-err')"/>
+          <div class="form-error" id="profile-email-err">Invalid email format</div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:16px">
+          <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Change Password</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="form-group">
+              <div class="form-label">Current Password</div>
+              <input class="form-control" id="profile-curr-pass" type="password" placeholder="Enter current password"/>
+            </div>
+            <div class="form-group">
+              <div class="form-label">New Password</div>
+              <input class="form-control" id="profile-new-pass" type="password" placeholder="Min 8 characters" oninput="clearProfileErr('profile-pass-err')"/>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Confirm New Password</div>
+              <input class="form-control" id="profile-confirm-pass" type="password" placeholder="Repeat new password" oninput="clearProfileErr('profile-pass-err')"/>
+              <div class="form-error" id="profile-pass-err">Passwords do not match</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-profile');openModal('modal-profile')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProfile()">
+        <i class="ti ti-device-floppy" aria-hidden="true"></i> Save Changes
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW LOGS MODAL -->
+<div class="modal-overlay" id="modal-view-logs">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <div class="modal-title" style="display:flex;align-items:center;gap:8px">
+        <i class="ti ti-list-details" style="font-size:18px" aria-hidden="true"></i>
+        Activity Logs — Fatima Youssef
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-view-logs')">&#x2715;</button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div style="padding:10px 20px;background:#fafafa;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+        <span style="font-size:12px;color:var(--text-muted)">Clinic Admin</span>
+        <span style="font-size:12px;color:var(--text-muted)">·</span>
+        <span style="font-size:12px;color:var(--text-muted)">City Clinic</span>
+        <span style="font-size:12px;color:var(--text-muted)">·</span>
+        <span class="badge active" style="font-size:11px"><span class="badge-dot-sm"></span>Active</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead>
+            <tr style="background:#f0f0f0;border-bottom:2px solid var(--border)">
+              <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">#</th>
+              <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">Action</th>
+              <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">Details</th>
+              <th style="padding:10px 16px;text-align:left;font-weight:600;color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap">Date &amp; Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:11px 16px">001</td>
+              <td style="padding:11px 16px"><span class="badge active" style="font-size:11px">Login</span></td>
+              <td style="padding:11px 16px;color:var(--text-secondary)">Admin logged in</td>
+              <td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 8, 2026 — 09:02 AM</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border);background:#f9f9f9">
+              <td style="padding:11px 16px">002</td>
+              <td style="padding:11px 16px"><span class="badge" style="background:#e4e4e4;color:#333;font-size:11px">Edit</span></td>
+              <td style="padding:11px 16px;color:var(--text-secondary)">Updated appointment #304 status → Confirmed</td>
+              <td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 8, 2026 — 09:15 AM</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:11px 16px">003</td>
+              <td style="padding:11px 16px"><span class="badge" style="background:#e4e4e4;color:#333;font-size:11px">Add</span></td>
+              <td style="padding:11px 16px;color:var(--text-secondary)">Added new doctor: Dr. Rania Khaled</td>
+              <td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 7, 2026 — 02:40 PM</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border);background:#f9f9f9">
+              <td style="padding:11px 16px">004</td>
+              <td style="padding:11px 16px"><span class="badge" style="background:#dfdfdf;color:#555;font-size:11px">Delete</span></td>
+              <td style="padding:11px 16px;color:var(--text-secondary)">Removed appointment #298 (canceled by patient)</td>
+              <td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 7, 2026 — 11:20 AM</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:11px 16px">005</td>
+              <td style="padding:11px 16px"><span class="badge active" style="font-size:11px">Login</span></td>
+              <td style="padding:11px 16px;color:var(--text-secondary)">Admin logged in</td>
+              <td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 7, 2026 — 09:00 AM</td>
+            </tr>
+            <tr style="background:#f9f9f9">
+              <td style="padding:11px 16px">006</td>
+              <td style="padding:11px 16px"><span class="badge" style="background:#e4e4e4;color:#333;font-size:11px">Edit</span></td>
+              <td style="padding:11px 16px;color:var(--text-secondary)">Updated clinic working hours</td>
+              <td style="padding:11px 16px;color:var(--text-muted);white-space:nowrap">Jun 6, 2026 — 03:55 PM</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-view-logs')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+
+<!-- ADD MEDICAL HISTORY -->
+<div class="modal-overlay" id="modal-add-medical-history">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Medical History</div>
+      <button class="modal-close" onclick="closeModal('modal-add-medical-history')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid single">
+        <div class="form-group"><div class="form-label">Date <span class="req">*</span></div><input class="form-control" type="date" id="mh-date"/></div>
+        <div class="form-group"><div class="form-label">Condition <span class="req">*</span></div><input class="form-control" type="text" id="mh-condition" placeholder="e.g. Hypertension, Diabetes"/></div>
+        <div class="form-group"><div class="form-label">Notes</div><textarea class="form-control" id="mh-notes" placeholder="Additional notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-medical-history')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMedicalHistory()">Add Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CHRONIC DISEASE -->
+<div class="modal-overlay" id="modal-add-chronic-disease">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Chronic Disease</div>
+      <button class="modal-close" onclick="closeModal('modal-add-chronic-disease')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid single">
+        <div class="form-group"><div class="form-label">Disease Name <span class="req">*</span></div><input class="form-control" type="text" id="cd-name" placeholder="e.g. Diabetes Type 2"/></div>
+        <div class="form-group"><div class="form-label">Notes</div><textarea class="form-control" id="cd-notes" placeholder="Additional notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-chronic-disease')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveChronicDisease()">Add Disease</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ALLERGY -->
+<div class="modal-overlay" id="modal-add-allergy">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Allergy</div>
+      <button class="modal-close" onclick="closeModal('modal-add-allergy')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid single">
+        <div class="form-group"><div class="form-label">Allergy Name <span class="req">*</span></div><input class="form-control" type="text" id="al-name" placeholder="e.g. Penicillin, Peanuts"/></div>
+        <div class="form-group"><div class="form-label">Notes</div><textarea class="form-control" id="al-notes" placeholder="Severity, reaction details..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-allergy')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAllergy()">Add Allergy</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD LAB RESULT -->
+<div class="modal-overlay" id="modal-add-lab-result">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Lab Result</div>
+      <button class="modal-close" onclick="closeModal('modal-add-lab-result')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid single">
+        <div class="form-group"><div class="form-label">Test Name <span class="req">*</span></div><input class="form-control" type="text" id="lr-test" placeholder="e.g. CBC, Blood Sugar"/></div>
+        <div class="form-group"><div class="form-label">Date <span class="req">*</span></div><input class="form-control" type="date" id="lr-date"/></div>
+        <div class="form-group"><div class="form-label">Result <span class="req">*</span></div><textarea class="form-control" id="lr-result" placeholder="Enter result text..."></textarea></div>
+        <div class="form-group"><div class="form-label">Result Image</div><input class="form-control" type="file" accept="image/*" style="height:auto;padding:6px 12px" id="lr-image"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-lab-result')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLabResult()">Add Result</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD RADIOLOGY RESULT -->
+<div class="modal-overlay" id="modal-add-radiology-result">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Radiology Result</div>
+      <button class="modal-close" onclick="closeModal('modal-add-radiology-result')">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid single">
+        <div class="form-group"><div class="form-label">Scan Type <span class="req">*</span></div><input class="form-control" type="text" id="rr-scan" placeholder="e.g. X-Ray, MRI, CT Scan"/></div>
+        <div class="form-group"><div class="form-label">Date <span class="req">*</span></div><input class="form-control" type="date" id="rr-date"/></div>
+        <div class="form-group"><div class="form-label">Result <span class="req">*</span></div><textarea class="form-control" id="rr-result" placeholder="Enter result text..."></textarea></div>
+        <div class="form-group"><div class="form-label">Result Image</div><input class="form-control" type="file" accept="image/*" style="height:auto;padding:6px 12px" id="rr-image"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-radiology-result')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRadiologyResult()">Add Result</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">
+  <i class="ti ti-circle-check" aria-hidden="true"></i>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<script>
+const pageTitles = {
+  home: 'Dashboard',
+  admins: 'Admins',
+  'admins-clinic': 'Clinic Admins',
+  clinics: 'Clinics',
+  'clinic-detail': 'Clinic Details',
+  doctors: 'Doctors',
+  'doctor-detail': 'Doctor Profile',
+  users: 'Patients',
+  'user-detail': 'Patient Profile',
+  'non-registered': 'Non-Registered Users',
+  'medical-content': 'Medical Content',
+  appointments: 'Appointments',
+  notifications: 'Notifications',
+  contact: 'Contact'
+};
+
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const p = document.getElementById('page-' + id);
+  if (p) p.classList.add('active');
+  document.getElementById('page-title').textContent = pageTitles[id] || id;
+  if (navEl) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    navEl.classList.add('active');
+  }
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+function switchTab(btn, tabId) {
+  const parent = btn.closest('.page') || btn.closest('.modal-body') || document;
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  parent.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const t = document.getElementById(tabId);
+  if (t) t.classList.add('active');
+}
+
+function toggleNotifId(radio) {
+  const grp = document.getElementById('notif-id-group');
+  grp.style.display = (radio.value === 'all') ? 'none' : 'block';
+}
+
+function clearProfileErr(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('show');
+}
+
+function saveProfile() {
+  const egPhone = /^(010|011|012|015)\d{8}$/;
+  const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let valid = true;
+
+  const phone = document.getElementById('profile-phone');
+  const email = document.getElementById('profile-email');
+  const np = document.getElementById('profile-new-pass');
+  const cp = document.getElementById('profile-confirm-pass');
+
+  if (!egPhone.test(phone.value.trim())) {
+    document.getElementById('profile-phone-err').classList.add('show');
+    phone.classList.add('error'); valid = false;
+  }
+  if (!emailRx.test(email.value.trim())) {
+    document.getElementById('profile-email-err').classList.add('show');
+    email.classList.add('error'); valid = false;
+  }
+  if (np.value && np.value !== cp.value) {
+    document.getElementById('profile-pass-err').classList.add('show');
+    cp.classList.add('error'); valid = false;
+  }
+  if (valid) {
+    closeModal('modal-edit-profile');
+    showToast('Profile updated successfully!');
+  }
+}
+
+function openSuspendConfirm(name) {
+  document.getElementById('suspend-name').textContent = name;
+  openModal('modal-suspend-confirm');
+}
+
+function clearErr(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove('show'); }
+  const inp = document.getElementById(id.replace('err-','contact-'));
+  if (inp) inp.classList.remove('error');
+}
+
+function saveContact() {
+  const egPhone = /^(010|011|012|015)\d{8}$/;
+  const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let valid = true;
+
+  const wa = document.getElementById('contact-whatsapp');
+  const ph = document.getElementById('contact-phone');
+  const em = document.getElementById('contact-email');
+
+  // WhatsApp
+  if (!egPhone.test(wa.value.trim())) {
+    document.getElementById('err-whatsapp').classList.add('show');
+    wa.classList.add('error'); valid = false;
+  }
+  // Phone
+  if (!egPhone.test(ph.value.trim())) {
+    document.getElementById('err-phone').classList.add('show');
+    ph.classList.add('error'); valid = false;
+  }
+  // Email (only validate if filled)
+  if (em.value.trim() && !emailRx.test(em.value.trim())) {
+    document.getElementById('err-email').classList.add('show');
+    em.classList.add('error'); valid = false;
+  }
+
+  if (valid) showToast('Contact updated successfully!');
+}
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+
+/* ===== MEDICAL RECORDS ===== */
+function saveMedicalHistory() {
+  const date = document.getElementById('mh-date').value.trim();
+  const condition = document.getElementById('mh-condition').value.trim();
+  const notes = document.getElementById('mh-notes').value.trim();
+
+  if (!date || !condition) {
+    showToast('Date and Condition are required!');
+    return;
+  }
+
+  closeModal('modal-add-medical-history');
+  document.getElementById('mh-date').value = '';
+  document.getElementById('mh-condition').value = '';
+  document.getElementById('mh-notes').value = '';
+  showToast('Medical history record added successfully!');
+}
+
+function saveChronicDisease() {
+  const name = document.getElementById('cd-name').value.trim();
+  const notes = document.getElementById('cd-notes').value.trim();
+
+  if (!name) {
+    showToast('Disease Name is required!');
+    return;
+  }
+
+  closeModal('modal-add-chronic-disease');
+  document.getElementById('cd-name').value = '';
+  document.getElementById('cd-notes').value = '';
+  showToast('Chronic disease record added successfully!');
+}
+
+function saveAllergy() {
+  const name = document.getElementById('al-name').value.trim();
+  const notes = document.getElementById('al-notes').value.trim();
+
+  if (!name) {
+    showToast('Allergy Name is required!');
+    return;
+  }
+
+  closeModal('modal-add-allergy');
+  document.getElementById('al-name').value = '';
+  document.getElementById('al-notes').value = '';
+  showToast('Allergy record added successfully!');
+}
+
+function saveLabResult() {
+  const test = document.getElementById('lr-test').value.trim();
+  const date = document.getElementById('lr-date').value.trim();
+  const result = document.getElementById('lr-result').value.trim();
+
+  if (!test || !date || !result) {
+    showToast('Test Name, Date, and Result are required!');
+    return;
+  }
+
+  closeModal('modal-add-lab-result');
+  document.getElementById('lr-test').value = '';
+  document.getElementById('lr-date').value = '';
+  document.getElementById('lr-result').value = '';
+  document.getElementById('lr-image').value = '';
+  showToast('Lab result added successfully!');
+}
+
+function saveRadiologyResult() {
+  const scan = document.getElementById('rr-scan').value.trim();
+  const date = document.getElementById('rr-date').value.trim();
+  const result = document.getElementById('rr-result').value.trim();
+
+  if (!scan || !date || !result) {
+    showToast('Scan Type, Date, and Result are required!');
+    return;
+  }
+
+  closeModal('modal-add-radiology-result');
+  document.getElementById('rr-scan').value = '';
+  document.getElementById('rr-date').value = '';
+  document.getElementById('rr-result').value = '';
+  document.getElementById('rr-image').value = '';
+  showToast('Radiology result added successfully!');
+}
+</script>
+</body>
+</html>

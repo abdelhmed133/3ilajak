@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Clinic Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .sidebar-link.active { background-color: black; color: white; }
+        .sidebar-link { transition: all 0.2s; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #000; border-radius: 4px; }
+        .grid-cell { transition: all 0.15s ease; cursor: pointer; }
+        .grid-cell:hover:not(.booked) { background-color: #f3f4f6; }
+        .booked { background-color: #000; color: #fff; font-weight: 600; }
+        .booked:hover { background-color: #333; }
+        .time-col { position: sticky; left: 0; z-index: 10; background: white; }
+        .day-header { position: sticky; top: 0; z-index: 20; background: #000; color: #fff; }
+        .grid-scroll { overflow: auto; max-height: calc(100vh - 280px); }
+    </style>
+</head>
+<body class="bg-white text-black antialiased">
+    <div id="app"></div>
+
+<script>
+const state = {
+    currentPage: 'login',
+    user: null,
+    selectedDoctor: null,
+    selectedDate: null,
+    selectedPatient: null,
+    language: 'en',
+    gridWeekDate: '2026-06-09'
+};
+
+const mockData = {
+    doctors: [
+        { id: 1, name: "Dr. Ahmed Hassan", phone: "01001234567", email: "ahmed@clinic.com", license: "MD-4521", specialization: "Cardiology", start: "09:00", end: "17:00", price: 300, duration: "30", freeDays: ["Friday"] },
+        { id: 2, name: "Dr. Sara Khaled", phone: "01009876543", email: "sara@clinic.com", license: "MD-9823", specialization: "Dermatology", start: "10:00", end: "18:00", price: 250, duration: "20", freeDays: ["Saturday"] },
+        { id: 3, name: "Dr. Omar Fathy", phone: "01005678901", email: "omar@clinic.com", license: "MD-1122", specialization: "Pediatrics", start: "08:00", end: "14:00", price: 200, duration: "15", freeDays: ["Sunday"] }
+    ],
+    patients: [
+        { id: 1, name: "Mohamed Ali", phone: "01001112223", email: "mohamed@email.com", dob: "1990-05-15", bloodType: "A+", status: "active", registered: true },
+        { id: 2, name: "Fatma Ibrahim", phone: "01002223334", email: "fatma@email.com", dob: "1985-08-20", bloodType: "O-", status: "active", registered: true },
+        { id: 3, name: "Hassan Mostafa", phone: "01003334445", email: null, dob: null, bloodType: null, status: "non-registered", registered: false }
+    ],
+    appointments: [
+        { id: 1, patientId: 1, doctorId: 1, date: "2026-06-09", time: "09:30", status: "confirmed", price: 300 },
+        { id: 2, patientId: 2, doctorId: 1, date: "2026-06-09", time: "10:00", status: "pending", price: 300 },
+        { id: 3, patientId: 3, doctorId: 2, date: "2026-06-09", time: "11:00", status: "cancelled", price: 250 },
+        { id: 4, patientId: 1, doctorId: 2, date: "2026-06-10", time: "10:30", status: "pending", price: 250 },
+        { id: 5, patientId: 2, doctorId: 1, date: "2026-06-10", time: "14:00", status: "confirmed", price: 300 },
+        { id: 6, patientId: 3, doctorId: 3, date: "2026-06-11", time: "09:00", status: "pending", price: 200 },
+        { id: 7, patientId: 1, doctorId: 1, date: "2026-06-12", time: "11:30", status: "confirmed", price: 300 },
+        { id: 8, patientId: 2, doctorId: 2, date: "2026-06-13", time: "15:00", status: "pending", price: 250 }
+    ],
+    prescriptions: [
+        { id: 1, patientId: 1, doctorId: 1, date: "2026-06-09", details: "Amoxicillin 500mg - Twice daily for 7 days" }
+    ],
+    medicalHistory: [
+        { patientId: 1, date: "2025-12-01", condition: "Hypertension", notes: "Started on medication" },
+        { patientId: 1, date: "2026-01-15", condition: "Flu", notes: "Rest and hydration" }
+    ],
+    chronicDiseases: [
+        { patientId: 1, name: "Hypertension", notes: "Controlled with medication" }
+    ],
+    allergies: [
+        { patientId: 1, name: "Penicillin", notes: "Severe reaction" }
+    ],
+    labResults: [
+        { patientId: 1, testName: "CBC", date: "2026-05-01", result: "Normal" }
+    ],
+    radiologyResults: [
+        { patientId: 1, scanType: "Chest X-Ray", date: "2026-05-01", result: "Clear" }
+    ],
+    admins: [
+        { id: 1, name: "Admin User", phone: "01000000000", email: "admin@clinic.com", memberSince: "2024-01-15" },
+        { id: 2, name: "Super Admin", phone: "01001111111", email: "super@clinic.com", memberSince: "2023-06-01" }
+    ],
+    auditLogs: [
+        { admin: "Admin User", action: "Added appointment #101", date: "2026-06-09 08:30" },
+        { admin: "Super Admin", action: "Updated clinic settings", date: "2026-06-08 14:15" }
+    ],
+    notifications: [
+        { id: 1, title: "New Appointment", body: "Dr. Ahmed Hassan has a new appointment at 10:00 AM", date: "2026-06-09 09:00" },
+        { id: 2, title: "Appointment Cancelled", body: "Patient Fatma Ibrahim cancelled her appointment", date: "2026-06-09 08:30" },
+        { id: 3, title: "Doctor Updated", body: "Dr. Sara Khaled schedule has been updated", date: "2026-06-08 16:00" }
+    ]
+};
+
+const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const timeSlots = [];
+for (let h = 9; h <= 17; h++) {
+    const suffix = h < 12 ? 'AM' : 'PM';
+    const displayH = h > 12 ? h - 12 : h;
+    timeSlots.push(`${displayH}:00 ${suffix}`);
+    if (h !== 17) timeSlots.push(`${displayH}:30 ${suffix}`);
+}
+
+function generateTimeSlots(start, end, durationMinutes) {
+    const slots = [];
+    const [startH, startM] = start.split(':').map(Number);
+    const [endH, endM] = end.split(':').map(Number);
+    let current = startH * 60 + startM;
+    const endTotal = endH * 60 + endM;
+
+    while (current + durationMinutes <= endTotal) {
+        const h = Math.floor(current / 60);
+        const m = current % 60;
+        const suffix = h >= 12 ? 'PM' : 'AM';
+        const displayH = h > 12 ? h - 12 : (h === 0 ? 12 : h);
+        const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        const displayStr = `${displayH}:${String(m).padStart(2, '0')} ${suffix}`;
+        slots.push({ timeStr, displayStr });
+        current += durationMinutes;
+    }
+    return slots;
+}
+
+function navigate(page, params = {}) {
+    state.currentPage = page;
+    Object.assign(state, params);
+    render();
+}
+
+function render() {
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+    switch(state.currentPage) {
+        case 'login': app.appendChild(renderLogin()); break;
+        case 'forgot-password': app.appendChild(renderForgotPassword()); break;
+        case 'reset-password': app.appendChild(renderResetPassword()); break;
+        case 'home': app.appendChild(renderLayout(renderHome())); break;
+        case 'clinic': app.appendChild(renderLayout(renderClinic())); break;
+        case 'add-appointment': app.appendChild(renderLayout(renderAddAppointment())); break;
+        case 'appointments': app.appendChild(renderLayout(renderAppointments())); break;
+        case 'patients': app.appendChild(renderLayout(renderPatients())); break;
+        case 'doctors': app.appendChild(renderLayout(renderDoctors())); break;
+        case 'admins': app.appendChild(renderLayout(renderAdmins())); break;
+        case 'add-prescription': app.appendChild(renderLayout(renderAddPrescription())); break;
+        case 'profile': app.appendChild(renderLayout(renderProfile())); break;
+        case 'profile-update': app.appendChild(renderLayout(renderUpdateProfile())); break;
+        default: app.appendChild(renderLogin());
+    }
+    if (window.lucide) setTimeout(() => lucide.createIcons(), 50);
+}
+
+function renderLayout(content) {
+    const container = document.createElement('div');
+    container.className = 'flex h-screen bg-gray-50';
+    container.innerHTML = `
+        <aside class="w-64 bg-white border-r border-black flex flex-col shrink-0">
+            <div class="p-6 border-b border-black">
+                <h1 class="text-xl font-bold tracking-tight">CLINIC ADMIN</h1>
+                <p class="text-xs text-gray-500 mt-1">Dashboard v1.0</p>
+            </div>
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                ${navItem('home', 'Home', 'layout-dashboard')}
+                ${navItem('clinic', 'Clinic', 'building-2')}
+                ${navItem('add-appointment', 'Add Appointment', 'calendar-plus')}
+                ${navItem('appointments', 'Appointments', 'calendar-days')}
+                ${navItem('patients', 'Patients', 'users')}
+                ${navItem('doctors', 'Doctors', 'stethoscope')}
+                ${navItem('admins', 'Admins', 'shield')}
+                ${navItem('add-prescription', 'Prescription', 'file-text')}
+            </nav>
+            <div class="p-4 border-t border-black">
+                <button onclick="navigate('login')" class="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-black hover:bg-gray-100 rounded transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                </button>
+            </div>
+        </aside>
+        <main class="flex-1 overflow-y-auto">
+            <header class="bg-white border-b border-black px-8 py-4 flex justify-between items-center sticky top-0 z-30">
+                <h2 class="text-lg font-semibold capitalize">${state.currentPage.replace(/-/g, ' ')}</h2>
+                <div class="flex items-center gap-4 relative">
+                    <div class="relative">
+                        <button onclick="toggleNotifications()" class="p-2 hover:bg-gray-100 rounded-full transition relative">
+                            <i data-lucide="bell" class="w-5 h-5"></i>
+                            <span id="notifBadge" class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center hidden">0</span>
+                        </button>
+                        <div id="notificationsDropdown" class="hidden absolute right-0 top-12 w-80 bg-white border border-black rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto">
+                            <div class="p-3 border-b border-gray-200 font-semibold text-sm">Notifications</div>
+                            <div id="notificationsList" class="divide-y divide-gray-100"></div>
+                        </div>
+                    </div>
+                    <button onclick="navigate('profile')" class="p-2 hover:bg-gray-100 rounded-full transition" title="Profile"><i data-lucide="user" class="w-5 h-5"></i></button>
+                </div>
+            </header>
+            <div class="p-8 fade-in">${content}</div>
+        </main>`;
+    return container;
+}
+
+function toggleNotifications() {
+    const dd = document.getElementById('notificationsDropdown');
+    if (!dd) return;
+    const isHidden = dd.classList.contains('hidden');
+    if (isHidden) {
+        renderNotifications();
+        dd.classList.remove('hidden');
+    } else {
+        dd.classList.add('hidden');
+    }
+}
+
+function renderNotifications() {
+    const list = document.getElementById('notificationsList');
+    const badge = document.getElementById('notifBadge');
+    if (!list) return;
+
+    const notifs = mockData.notifications || [];
+    if (notifs.length === 0) {
+        list.innerHTML = '<p class="p-4 text-center text-gray-500 text-sm">No notifications</p>';
+        if (badge) badge.classList.add('hidden');
+        return;
+    }
+
+    if (badge) {
+        badge.textContent = notifs.length;
+        badge.classList.remove('hidden');
+    }
+
+    list.innerHTML = notifs.map(n => `
+        <div class="p-3 hover:bg-gray-50 cursor-pointer">
+            <div class="flex justify-between items-start">
+                <p class="font-medium text-sm">${n.title}</p>
+                <span class="text-xs text-gray-400">${n.date}</span>
+            </div>
+            <p class="text-xs text-gray-600 mt-1">${n.body}</p>
+        </div>
+    `).join('');
+}
+
+function navItem(page, label, icon) {
+    const active = state.currentPage === page ? 'active' : '';
+    return `<button onclick="navigate('${page}')" class="sidebar-link ${active} w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded transition mb-1">
+        <i data-lucide="${icon}" class="w-4 h-4"></i> ${label}
+    </button>`;
+}
+
+function renderLogin() {
+    const div = document.createElement('div');
+    div.className = 'min-h-screen flex items-center justify-center bg-white';
+    div.innerHTML = `
+        <div class="w-full max-w-md p-8 border border-black rounded-lg shadow-lg bg-white">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-black text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="activity" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-bold">Admin Login</h2>
+                <p class="text-gray-500 text-sm mt-1">Clinic Management Dashboard</p>
+            </div>
+            <form onsubmit="event.preventDefault(); handleLogin();" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" id="loginEmail" class="w-full border border-black rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black bg-white" placeholder="admin@clinic.com" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" id="loginPassword" class="w-full border border-black rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black bg-white" placeholder="••••••••" required minlength="8">
+                </div>
+                <button type="submit" class="w-full bg-black text-white py-2 rounded font-medium hover:bg-gray-800 transition">Submit</button>
+            </form>
+            <div class="mt-6 flex justify-between text-sm">
+                <button onclick="navigate('forgot-password')" class="text-black underline hover:text-gray-600">Forget Password?</button>
+                <a href="https://wa.me/01000000000" target="_blank" class="text-black underline hover:text-gray-600">Contact Admin</a>
+            </div>
+        </div>`;
+    return div;
+}
+
+function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!email || !password) {
+        alert('All required fields must be completed');
+        return;
+    }
+    if (!emailRegex.test(email)) {
+        alert('Invalid email format');
+        return;
+    }
+    if (password.length < 8) {
+        alert('Password or email incorrect');
+        return;
+    }
+
+    const admin = mockData.admins.find(a => a.email === email);
+    if (!admin) {
+        alert('Password or email incorrect');
+        return;
+    }
+
+    state.user = { 
+        email, 
+        name: admin.name,
+        memberSince: admin.memberSince || '2024-01-15',
+        lastLogin: new Date().toLocaleString('sv').replace('T', ' ').substring(0, 16)
+    };
+    navigate('home');
+}
+
+function renderForgotPassword() {
+    const div = document.createElement('div');
+    div.className = 'min-h-screen flex items-center justify-center bg-white';
+    div.innerHTML = `
+        <div class="w-full max-w-md p-8 border border-black rounded-lg shadow-lg bg-white">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-black text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="key" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-bold">Reset Password</h2>
+            </div>
+            <form onsubmit="event.preventDefault(); handleForgotPassword();" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" id="forgotEmail" class="w-full border border-black rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black bg-white" placeholder="admin@clinic.com" required>
+                </div>
+                <button type="submit" class="w-full bg-black text-white py-2 rounded font-medium hover:bg-gray-800 transition">Send Reset Link</button>
+            </form>
+            <button onclick="navigate('login')" class="w-full mt-4 border border-black text-black py-2 rounded font-medium hover:bg-gray-100 transition">Back to Login</button>
+        </div>`;
+    return div;
+}
+
+function handleForgotPassword() {
+    const email = document.getElementById('forgotEmail').value.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!email) {
+        alert('All required fields must be completed');
+        return;
+    }
+    if (!emailRegex.test(email)) {
+        alert('Invalid email format');
+        return;
+    }
+
+    const admin = mockData.admins.find(a => a.email === email);
+    if (!admin) {
+        alert('Email not found');
+        return;
+    }
+
+    state.resetEmail = email;
+    alert('Reset link sent!');
+    navigate('reset-password');
+}
+
+function renderResetPassword() {
+    const div = document.createElement('div');
+    div.className = 'min-h-screen flex items-center justify-center bg-white';
+    div.innerHTML = `
+        <div class="w-full max-w-md p-8 border border-black rounded-lg shadow-lg bg-white">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-black text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="lock" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-bold">Reset Password</h2>
+                <p class="text-gray-500 text-sm mt-1">${state.resetEmail || ''}</p>
+            </div>
+            <form onsubmit="event.preventDefault(); handleResetPassword();" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">New Password</label>
+                    <input type="password" id="newPassword" class="w-full border border-black rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black bg-white" placeholder="••••••••" required minlength="8">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Confirm Password</label>
+                    <input type="password" id="confirmPassword" class="w-full border border-black rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black bg-white" placeholder="••••••••" required minlength="8">
+                </div>
+                <button type="submit" class="w-full bg-black text-white py-2 rounded font-medium hover:bg-gray-800 transition">Reset Password</button>
+            </form>
+            <button onclick="navigate('login')" class="w-full mt-4 border border-black text-black py-2 rounded font-medium hover:bg-gray-100 transition">Back to Login</button>
+        </div>`;
+    return div;
+}
+
+function handleResetPassword() {
+    const newPass = document.getElementById('newPassword').value;
+    const confirmPass = document.getElementById('confirmPassword').value;
+
+    if (!newPass || !confirmPass) {
+        alert('All required fields must be completed');
+        return;
+    }
+    if (newPass.length < 8) {
+        alert('Password or email incorrect');
+        return;
+    }
+    if (newPass !== confirmPass) {
+        alert('Passwords do not match');
+        return;
+    }
+
+    alert('Password updated successfully');
+    state.resetEmail = null;
+    navigate('login');
+}
+
+function renderHome() {
+    const today = "2026-06-09";
+    const selectedDoctorId = state.homeDoctorId || (mockData.doctors[0] ? mockData.doctors[0].id : null);
+    const doctor = mockData.doctors.find(d => d.id == selectedDoctorId);
+    const todayApps = mockData.appointments.filter(a => a.date === today && (!doctor || a.doctorId == selectedDoctorId));
+    const confirmed = todayApps.filter(a => a.status === 'confirmed').length;
+    const cancelled = todayApps.filter(a => a.status === 'cancelled').length;
+    const pending = todayApps.filter(a => a.status === 'pending').length;
+    const totalPrice = todayApps.filter(a => a.status !== 'cancelled').reduce((s, a) => s + a.price, 0);
+
+    return `
+        <div class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white border border-black rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-sm text-gray-500">Today's Appointments</p><p class="text-3xl font-bold mt-1">${todayApps.length}</p></div>
+                        <i data-lucide="calendar" class="w-8 h-8 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="bg-white border border-black rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-sm text-gray-500">Canceled</p><p class="text-3xl font-bold mt-1">${cancelled}</p></div>
+                        <i data-lucide="x-circle" class="w-8 h-8 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="bg-white border border-black rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-sm text-gray-500">Still (Pending)</p><p class="text-3xl font-bold mt-1">${pending}</p></div>
+                        <i data-lucide="clock" class="w-8 h-8 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="bg-white border border-black rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-sm text-gray-500">Total Price (EGP)</p><p class="text-3xl font-bold mt-1">${totalPrice}</p></div>
+                        <i data-lucide="banknote" class="w-8 h-8 text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Grid -->
+            <div class="bg-white border border-black rounded-lg p-6">
+                <div class="flex flex-col lg:flex-row gap-4 mb-4 justify-between items-start lg:items-center">
+                    <h3 class="font-semibold text-lg">Weekly Schedule</h3>
+                    <div class="flex gap-3 items-center">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Week Starting</label>
+                            <input type="date" id="homeWeekDate" onchange="updateHomeGrid()" value="${state.gridWeekDate}" class="border border-black rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-black text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Doctor</label>
+                            <select id="homeDoctor" onchange="updateHomeGrid()" class="border border-black rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-black text-sm min-w-[180px]">
+                                ${mockData.doctors.map((d, i) => `<option value="${d.id}" ${(!state.homeDoctorId && i === 0) || state.homeDoctorId == d.id ? 'selected' : ''}>${d.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <button onclick="navigate('add-appointment')" class="bg-black text-white px-4 py-2 rounded text-sm hover:bg-gray-800 transition flex items-center gap-2 mt-5 lg:mt-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add
+                        </button>
+                    </div>
+                </div>
+                <div class="grid-scroll" id="homeGrid">
+                    ${renderHomeTimelineGrid(state.gridWeekDate, selectedDoctorId)}
+                </div>
+            </div>
+
+            <div class="bg-white border border-black rounded-lg p-6">
+                <h3 class="font-semibold text-lg mb-4">Today's Appointment List</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-100 border-b border-black">
+                            <tr>
+                                <th class="text-left p-4 font-medium">Time</th>
+                                <th class="text-left p-4 font-medium">Patient Name</th>
+                                <th class="text-left p-4 font-medium">Phone</th>
+                                <th class="text-left p-4 font-medium">Status</th>
+                                <th class="text-left p-4 font-medium">Doctor</th>
+                                <th class="text-left p-4 font-medium">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${todayApps.map(app => {
+                                const patient = mockData.patients.find(p => p.id === app.patientId);
+                                const doctor = mockData.doctors.find(d => d.id === app.doctorId);
+                                return `<tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+                                    <td class="p-4 font-medium">${app.time}</td>
+                                    <td class="p-4">${patient ? patient.name : 'Unknown'}</td>
+                                    <td class="p-4">${patient ? patient.phone : '-'}</td>
+                                    <td class="p-4"><span class="px-2 py-1 rounded text-xs border ${app.status === 'confirmed' ? 'bg-black text-white' : app.status === 'cancelled' ? 'bg-gray-200 text-gray-600' : 'bg-white border-black'}">${app.status}</span></td>
+                                    <td class="p-4">${doctor ? doctor.name : ''}</td>
+                                    <td class="p-4">
+                                        <div class="flex gap-2">
+                                            <button onclick="viewPatientFromHome(${app.patientId})" class="px-3 py-1 border border-black rounded text-sm hover:bg-gray-100">Patient</button>
+                                            ${app.status === 'pending' ? `<button onclick="confirmAppointment(${app.id})" class="px-3 py-1 bg-black text-white rounded text-sm hover:bg-gray-800">Confirm</button>` : ''}
+                                        </div>
+                                    </td>
+                                </tr>`;
+                            }).join('')}
+                            ${todayApps.length === 0 ? '<tr><td colspan="6" class="p-8 text-center text-gray-500">No appointments for today</td></tr>' : ''}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>`;
+}
+
+function updateHomeGrid() {
+    const doctorId = document.getElementById('homeDoctor').value;
+    state.homeDoctorId = doctorId;
+    const weekDate = document.getElementById('homeWeekDate').value;
+    state.gridWeekDate = weekDate;
+    document.getElementById('homeGrid').innerHTML = renderHomeTimelineGrid(weekDate, doctorId);
+}
+
+function renderHomeTimelineGrid(weekStartStr, doctorId) {
+    const doctor = mockData.doctors.find(d => d.id == doctorId) || mockData.doctors[0];
+    if (!doctor) return '<p class="p-4 text-gray-500">No doctors available</p>';
+
+    const duration = parseInt(doctor.duration) || 30;
+    const slots = generateTimeSlots(doctor.start, doctor.end, duration);
+
+    const start = new Date(weekStartStr);
+    const weekDates = [];
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        weekDates.push(d);
+    }
+
+    let html = '<div style="display: grid; grid-template-columns: 100px repeat(7, 1fr); min-width: 900px; border: 1px solid #000; border-radius: 8px; overflow: hidden;">';
+
+    html += '<div class="day-header" style="padding:12px;text-align:center;font-weight:600;font-size:13px;border-right:1px solid #333;">TIME</div>';
+    days.forEach((day, i) => {
+        const dateShort = `${weekDates[i].getDate()}/${weekDates[i].getMonth() + 1}`;
+        const isFreeDay = doctor.freeDay && days[i] === doctor.freeDay.toUpperCase().substring(0, 3);
+        html += `<div class="day-header" style="padding:12px;text-align:center;font-weight:600;font-size:13px;border-right:1px solid #333;${isFreeDay ? 'background:#333;' : ''}">
+            <div>${day}</div>
+            <div style="font-weight:400;font-size:11px;color:#ccc;margin-top:2px;">${dateShort}</div>
+        </div>`;
+    });
+
+    slots.forEach(slot => {
+        html += `<div class="time-col" style="padding:10px;text-align:center;font-size:12px;font-weight:500;border-bottom:1px solid #eee;border-right:1px solid #eee;background:#fafafa;">${slot.displayStr}</div>`;
+
+        for (let day = 0; day < 7; day++) {
+            const dateStr = weekDates[day].toISOString().split('T')[0];
+            const isFreeDay = doctor.freeDays && doctor.freeDays.some(fd => fd.toUpperCase().substring(0, 3) === days[day]);
+
+            if (isFreeDay) {
+                html += `<div style="padding:10px;text-align:center;font-size:12px;color:#ccc;border-bottom:1px solid #eee;border-right:1px solid #eee;background:#f9f9f9;">—</div>`;
+                continue;
+            }
+
+            const app = mockData.appointments.find(a => {
+                return a.doctorId == doctor.id && a.date === dateStr && a.time === slot.timeStr;
+            });
+
+            if (app) {
+                const patient = mockData.patients.find(p => p.id === app.patientId);
+                const name = patient ? patient.name : 'Booked';
+                const phone = patient ? patient.phone : '';
+                html += `<div class="booked grid-cell" style="padding:8px;text-align:center;font-size:11px;border-bottom:1px solid #333;border-right:1px solid #333;line-height:1.4;" onclick="showAppointmentDetail(${app.id})">
+                    <div style="font-weight:600;">${name}</div>
+                    <div style="font-size:10px;opacity:0.9;">${phone}</div>
+                </div>`;
+            } else {
+                html += `<div class="grid-cell" style="padding:8px;text-align:center;font-size:11px;color:#666;border-bottom:1px solid #eee;border-right:1px solid #eee;" onclick="bookSlot('${dateStr}', '${slot.timeStr}')">
+                    <button style="background:transparent;border:1px dashed #999;border-radius:4px;padding:4px 8px;font-size:11px;color:#666;cursor:pointer;width:100%;pointer-events:none;">+ Add</button>
+                </div>`;
+            }
+        }
+    });
+
+    html += '</div>';
+    return html;
+}
+
+function renderMiniGrid(dateStr, doctorId) {
+    const date = new Date(dateStr);
+    const dayOfWeek = date.getDay();
+    const dayName = days[dayOfWeek];
+    const dateShort = `${date.getDate()}/${date.getMonth() + 1}`;
+    const dayApps = mockData.appointments.filter(a => a.date === dateStr && (!doctorId || a.doctorId == doctorId));
+
+    let html = '<div style="display: grid; grid-template-columns: 90px 1fr; border: 1px solid #000; border-radius: 8px; overflow: hidden;">';
+    html += `<div style="background:#000;color:#fff;padding:12px;text-align:center;font-weight:600;font-size:13px;border-right:1px solid #333;">TIME</div>`;
+    html += `<div style="background:#000;color:#fff;padding:12px;text-align:center;font-weight:600;font-size:13px;">${dayName} <span style="font-weight:400;font-size:11px;color:#ccc;">${dateShort}</span></div>`;
+
+    timeSlots.forEach(time => {
+        const app = dayApps.find(a => a.time === time);
+        const isBooked = !!app;
+        const patient = isBooked ? mockData.patients.find(p => p.id === app.patientId) : null;
+
+        html += `<div style="padding:10px;text-align:center;font-size:12px;font-weight:500;border-bottom:1px solid #eee;border-right:1px solid #eee;background:#fafafa;">${time}</div>`;
+
+        if (isBooked) {
+            html += `<div class="booked" style="padding:10px;text-align:center;font-size:12px;border-bottom:1px solid #333;cursor:pointer;" onclick="alert('${patient ? patient.name : 'Unknown'} - ${app.status}')">${patient ? patient.name : 'Booked'}</div>`;
+        } else {
+            html += `<div class="grid-cell" style="padding:10px;text-align:center;font-size:12px;color:#999;border-bottom:1px solid #eee;" onclick="navigate('add-appointment')">—</div>`;
+        }
+    });
+
+    html += '</div>';
+    return html;
+}
+
+function renderFullGrid(weekStartStr, doctorId) {
+    const start = new Date(weekStartStr);
+    const weekDates = [];
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        weekDates.push(d);
+    }
+
+    let html = '<div style="display: grid; grid-template-columns: 100px repeat(7, 1fr); min-width: 900px; border: 1px solid #000; border-radius: 8px; overflow: hidden;">';
+
+    html += '<div class="day-header" style="padding:12px;text-align:center;font-weight:600;font-size:13px;border-right:1px solid #333;">TIME</div>';
+    days.forEach((day, i) => {
+        const dateShort = `${weekDates[i].getDate()}/${weekDates[i].getMonth() + 1}`;
+        html += `<div class="day-header" style="padding:12px;text-align:center;font-weight:600;font-size:13px;border-right:1px solid #333;">
+            <div>${day}</div>
+            <div style="font-weight:400;font-size:11px;color:#ccc;margin-top:2px;">${dateShort}</div>
+        </div>`;
+    });
+
+    timeSlots.forEach(time => {
+        html += `<div class="time-col" style="padding:10px;text-align:center;font-size:12px;font-weight:500;border-bottom:1px solid #eee;border-right:1px solid #eee;background:#fafafa;">${time}</div>`;
+
+        for (let day = 0; day < 7; day++) {
+            const dateStr = weekDates[day].toISOString().split('T')[0];
+            const app = mockData.appointments.find(a => {
+                if (doctorId && a.doctorId != doctorId) return false;
+                return a.date === dateStr && a.time === time;
+            });
+
+            if (app) {
+                const patient = mockData.patients.find(p => p.id === app.patientId);
+                const name = patient ? patient.name : 'Booked';
+                html += `<div class="booked grid-cell" style="padding:10px;text-align:center;font-size:11px;border-bottom:1px solid #333;border-right:1px solid #333;" onclick="showAppointmentDetail(${app.id})">${name}</div>`;
+            } else {
+                html += `<div class="grid-cell" style="padding:10px;text-align:center;font-size:12px;color:#bbb;border-bottom:1px solid #eee;border-right:1px solid #eee;" onclick="bookSlot('${dateStr}', '${time}')">—</div>`;
+            }
+        }
+    });
+
+    html += '</div>';
+    return html;
+}
+
+function showAppointmentDetail(appId) {
+    const app = mockData.appointments.find(a => a.id === appId);
+    if (!app) return;
+    const patient = mockData.patients.find(p => p.id === app.patientId);
+    const doctor = mockData.doctors.find(d => d.id === app.doctorId);
+
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+    modal.id = 'appointmentDetailModal';
+    modal.innerHTML = `
+        <div class="bg-white border border-black rounded-lg max-w-md w-full p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold">Appointment Detail</h3>
+                <button onclick="document.getElementById('appointmentDetailModal').remove()" class="p-1 hover:bg-gray-100 rounded"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <div class="p-3 border border-gray-200 rounded"><span class="text-gray-500">Name</span><p class="font-medium">${patient ? patient.name : 'Unknown'}</p></div>
+                <div class="p-3 border border-gray-200 rounded"><span class="text-gray-500">Doctor</span><p class="font-medium">${doctor ? doctor.name : ''}</p></div>
+                <div class="p-3 border border-gray-200 rounded"><span class="text-gray-500">Date</span><p class="font-medium">${app.date}</p></div>
+                <div class="p-3 border border-gray-200 rounded"><span class="text-gray-500">Time</span><p class="font-medium">${app.time}</p></div>
+                <div class="p-3 border border-gray-200 rounded"><span class="text-gray-500">Status</span><p class="font-medium">${app.status}</p></div>
+                <div class="p-3 border border-gray-200 rounded"><span class="text-gray-500">Price</span><p class="font-medium">${app.price} EGP</p></div>
+            </div>
+            <div class="mt-4 flex gap-2">
+                <button onclick="document.getElementById('appointmentDetailModal').remove()" class="w-full border border-black px-4 py-2 rounded hover:bg-gray-100">Close</button>
+            </div>
+        </div>`;
+    document.body.appendChild(modal);
+    if (window.lucide) lucide.createIcons();
+}
+
+function bookSlot(date, time) {
+    state.selectedDate = date;
+    state.selectedTime = time;
+    navigate('add-appointment');
+}
+
+function confirmAppointment(appId) {
+    const app = mockData.appointments.find(a => a.id === appId);
+    if (app) {
+        app.status = 'confirmed';
+        alert('Appointment confirmed');
+        render();
+    }
+}
+
+function viewPatientFromHome(patientId) {
+    state.selectedPatient = patientId;
+    navigate('patients');
+}
+
+function renderAppointments() {
+    const today = '2026-06-09';
+    return `
+        <div class="space-y-6">
+            <div class="flex flex-col lg:flex-row gap-4 bg-white border border-black rounded-lg p-4">
+                <div class="flex-1">
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Doctor</label>
+                    <select id="gridDoctor" onchange="updateAppointmentsGrid()" class="w-full border border-black rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                        <option value="">All Doctors</option>
+                        ${mockData.doctors.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="flex-1">
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Date</label>
+                    <input type="date" id="gridDate" onchange="updateAppointmentsGrid()" value="${today}" class="w-full border border-black rounded px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                </div>
+                <div class="flex items-end gap-4 pb-1">
+                    <span class="flex items-center gap-1 text-xs"><span class="w-3 h-3 border border-black bg-white inline-block"></span> Available</span>
+                    <span class="flex items-center gap-1 text-xs"><span class="w-3 h-3 bg-black inline-block"></span> Booked</span>
+                </div>
+            </div>
+
+            <div class="bg-white border border-black rounded-lg overflow-hidden">
+                <div class="grid-scroll" id="appointmentsGrid">
+                    ${renderAppointmentsTimelineGrid(today, null)}
+                </div>
+            </div>
+
+            <div class="bg-white border border-black rounded-lg p-6">
+                <h3 class="font-semibold text-lg mb-4">Appointments List</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-100 border-b border-black">
+                            <tr>
+                                <th class="text-left p-4 font-medium">Time</th>
+                                <th class="text-left p-4 font-medium">Patient</th>
+                                <th class="text-left p-4 font-medium">Doctor</th>
+                                <th class="text-left p-4 font-medium">Date</th>
+                                <th class="text-left p-4 font-medium">Status</th>
+                                <th class="text-left p-4 font-medium">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsTableBody">
+                            ${renderAppointmentRows(mockData.appointments)}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>`;
+}
+
+function updateAppointmentsGrid() {
+    const doctorId = document.getElementById('gridDoctor').value;
+    const date = document.getElementById('gridDate').value;
+    document.getElementById('appointmentsGrid').innerHTML = renderAppointmentsTimelineGrid(date, doctorId || null);
+    const filtered = filterAppointments(doctorId, date);
+    document.getElementById('appointmentsTableBody').innerHTML = renderAppointmentRows(filtered);
+}
+
+function filterAppointments(doctorId, date) {
+    let apps = mockData.appointments;
+    if (doctorId) apps = apps.filter(a => a.doctorId == doctorId);
+    if (date) apps = apps.filter(a => a.date === date);
+    return apps;
+}
+
+function renderAppointmentsTimelineGrid(weekStartStr, doctorId) {
+    const start = new Date(weekStartStr);
+    const weekDates = [];
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        weekDates.push(d);
+    }
+
+    const doctors = doctorId ? mockData.doctors.filter(d => d.id == doctorId) : mockData.doctors;
+
+    let html = '<div style="display: grid; grid-template-columns: 100px repeat(7, 1fr); min-width: 900px; border: 1px solid #000; border-radius: 8px; overflow: hidden;">';
+
+    html += '<div class="day-header" style="padding:12px;text-align:center;font-weight:600;font-size:13px;border-right:1px solid #333;">TIME</div>';
+    days.forEach((day, i) => {
+        const dateShort = `${weekDates[i].getDate()}/${weekDates[i].getMonth() + 1}`;
+        html += `<div class="day-header" style="padding:12px;text-align:center;font-weight:600;font-size:13px;border-right:1px solid #333;">
+            <div>${day}</div>
+            <div style="font-weight:400;font-size:11px;color:#ccc;margin-top:2px;">${dateShort}</div>
+        </div>`;
+    });
+
+    const allSlots = new Set();
+    doctors.forEach(doc => {
+        const duration = parseInt(doc.duration) || 30;
+        const slots = generateTimeSlots(doc.start, doc.end, duration);
+        slots.forEach(s => allSlots.add(s.timeStr));
+    });
+    const sortedSlots = Array.from(allSlots).sort();
+
+    sortedSlots.forEach(timeStr => {
+        const h = parseInt(timeStr.split(':')[0]);
+        const m = parseInt(timeStr.split(':')[1]);
+        const suffix = h >= 12 ? 'PM' : 'AM';
+        const displayH = h > 12 ? h - 12 : (h === 0 ? 12 : h);
+        const displayStr = `${displayH}:${String(m).padStart(2, '0')} ${suffix}`;
+
+        html += `<div class="time-col" style="padding:10px;text-align:center;font-size:12px;font-weight:500;border-bottom:1px solid #eee;border-right:1px solid #eee;background:#fafafa;">${displayStr}</div>`;
+
+        for (let day = 0; day < 7; day++) {
+            const dateStr = weekDates[day].toISOString().split('T')[0];
+
+            let hasAnySlot = false;
+            let isBooked = false;
+            let bookedApp = null;
+            let bookedDoc = null;
+
+            doctors.forEach(doc => {
+                const duration = parseInt(doc.duration) || 30;
+                const slots = generateTimeSlots(doc.start, doc.end, duration);
+                const hasSlot = slots.find(s => s.timeStr === timeStr);
+                if (hasSlot) {
+                    hasAnySlot = true;
+                    const app = mockData.appointments.find(a => a.doctorId == doc.id && a.date === dateStr && a.time === timeStr && a.status !== 'cancelled');
+                    if (app) {
+                        isBooked = true;
+                        bookedApp = app;
+                        bookedDoc = doc;
+                    }
+                }
+            });
+
+            if (isBooked && bookedApp) {
+                const patient = mockData.patients.find(p => p.id === bookedApp.patientId);
+                const name = patient ? patient.name : 'Booked';
+                const phone = patient ? patient.phone : '';
+                html += `<div class="booked grid-cell" style="padding:8px;text-align:center;font-size:11px;border-bottom:1px solid #333;border-right:1px solid #333;line-height:1.4;" onclick="showAppointmentDetail(${bookedApp.id})">
+                    <div style="font-weight:600;">${name}</div>
+                    <div style="font-size:10px;opacity:0.9;">${phone}</div>
+                </div>`;
+            } else if (hasAnySlot) {
+                html += `<div class="grid-cell" style="padding:8px;text-align:center;font-size:11px;color:#666;border-bottom:1px solid #eee;border-right:1px solid #eee;" onclick="bookSlot('${dateStr}', '${timeStr}')">
+                    <button style="background:transparent;border:1px dashed #999;border-radius:4px;padding:4px 8px;font-size:11px;color:#666;cursor:pointer;width:100%;pointer-events:none;">+ Add</button>
+                </div>`;
+            } else {
+                html += `<div style="padding:8px;text-align:center;font-size:11px;color:#ccc;border-bottom:1px solid #eee;border-right:1px solid #eee;background:#f9f9f9;">—</div>`;
+            }
+        }
+    });
+
+    html += '</div>';
+    return html;
+}
+
+function renderAppointmentRows(apps) {
+    return apps.map(app => {
+        const patient = mockData.patients.find(p => p.id === app.patientId);
+        const doctor = mockData.doctors.find(d => d.id === app.doctorId);
+        return `<tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+            <td class="p-4 font-medium">${app.time}</td>
+            <td class="p-4">${patient ? patient.name : 'Unknown'}</td>
+            <td class="p-4">${doctor ? doctor.name : ''}</td>
+            <td class="p-4">${app.date}</td>
+            <td class="p-4"><span class="px-2 py-1 rounded text-xs border ${app.status === 'confirmed' ? 'bg-black text-white' : app.status === 'cancelled' ? 'bg-gray-200 text-gray-600' : 'bg-white border-black'}">${app.status}</span></td>
+            <td class="p-4">
+                <div class="flex gap-2">
+                    <button onclick="viewPatientFromHome(${app.patientId})" class="p-1 hover:bg-gray-200 rounded" title="Patient"><i data-lucide="user" class="w-4 h-4"></i></button>
+                    ${app.status === 'pending' ? `<button onclick="confirmAppFromList(${app.id})" class="p-1 hover:bg-gray-200 rounded" title="Confirm"><i data-lucide="check" class="w-4 h-4"></i></button>` : ''}
+                    ${app.status !== 'cancelled' ? `<button onclick="cancelAppFromList(${app.id})" class="p-1 hover:bg-gray-200 rounded" title="Cancel"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                </div>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function confirmAppFromList(appId) {
+    const app = mockData.appointments.find(a => a.id === appId);
+    if (app) { app.status = 'confirmed'; alert('Appointment confirmed'); render(); }
+}
+
+function cancelAppFromList(appId) {
+    if (!confirm('Cancel appointment?')) return;
+    const app = mockData.appointments.find(a => a.id === appId);
+    if (app) { app.status = 'cancelled'; alert('Appointment cancelled'); render(); }
+}
+
+function renderClinic() {
+    return `
+        <div class="space-y-6">
+            <div class="flex justify-between items-center">
+                <h3 class="font-semibold text-lg">Doctors in Clinic</h3>
+                <button onclick="openAddDoctorModal()" class="bg-black text-white px-4 py-2 rounded text-sm hover:bg-gray-800 transition flex items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Add Doctor
+                </button>
+            </div>
+            <div class="bg-white border border-black rounded-lg overflow-hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-100 border-b border-black">
+                        <tr>
+                            <th class="text-left p-4 font-medium">Name</th>
+                            <th class="text-left p-4 font-medium">Phone</th>
+                            <th class="text-left p-4 font-medium">Price</th>
+                            <th class="text-left p-4 font-medium">Start</th>
+                            <th class="text-left p-4 font-medium">End</th>
+                            <th class="text-left p-4 font-medium">Free Day</th>
+                            <th class="text-left p-4 font-medium">Duration</th>
+                            <th class="text-left p-4 font-medium">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${mockData.doctors.map(doc => `
+                            <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+                                <td class="p-4 font-medium">${doc.name}</td>
+                                <td class="p-4">${doc.phone}</td>
+                                <td class="p-4">${doc.price} EGP</td>
+                                <td class="p-4">${doc.start}</td>
+                                <td class="p-4">${doc.end}</td>
+                                <td class="p-4">${doc.freeDays ? doc.freeDays.join(', ') : '-'}</td>
+                                <td class="p-4">${doc.duration} min</td>
+                                <td class="p-4">
+                                    <div class="flex gap-2">
+                                        <button onclick="openEditDoctorModal(${doc.id})" class="p-1 hover:bg-gray-200 rounded" title="Update"><i data-lucide="edit" class="w-4 h-4"></i></button>
+                                        <button onclick="deleteDoctor(${doc.id})" class="p-1 hover:bg-gray-200 rounded" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div id="doctorModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+            <div class="bg-white border border-black rounded-lg max-w-lg w-full max-h-[90vh] overflow-y-auto p-6" id="doctorModalContent"></div>
+        </div>`;
+}
+
+function openAddDoctorModal() {
+    const modal = document.getElementById('doctorModal');
+    const content = document.getElementById('doctorModalContent');
+    content.innerHTML = `
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">Add Doctor to Clinic</h3>
+            <button onclick="closeDoctorModal()" class="p-1 hover:bg-gray-100 rounded"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="space-y-4">
+            <div class="flex gap-2">
+                <input type="text" id="searchDocName" placeholder="Search by name..." class="flex-1 border border-black rounded px-3 py-2 text-sm" onkeyup="searchAvailableDoctors()">
+                <input type="text" id="searchDocPhone" placeholder="Search by phone..." class="flex-1 border border-black rounded px-3 py-2 text-sm" onkeyup="searchAvailableDoctors()">
+                <input type="text" id="searchDocEmail" placeholder="Search by email..." class="flex-1 border border-black rounded px-3 py-2 text-sm" onkeyup="searchAvailableDoctors()">
+            </div>
+            <div id="availableDoctorsList" class="border border-gray-200 rounded max-h-40 overflow-y-auto">
+                <p class="p-4 text-gray-500 text-sm text-center">Search for doctors (min 3 chars)</p>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div><label class="block text-sm font-medium mb-1">Start Time</label><input type="time" id="docStart" class="w-full border border-black rounded px-3 py-2" required></div>
+                <div><label class="block text-sm font-medium mb-1">End Time</label><input type="time" id="docEnd" class="w-full border border-black rounded px-3 py-2" required></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div><label class="block text-sm font-medium mb-1">Price (EGP)</label><input type="number" id="docPrice" class="w-full border border-black rounded px-3 py-2" min="1" required></div>
+                <div><label class="block text-sm font-medium mb-1">Duration (min)</label><input type="number" id="docDuration" class="w-full border border-black rounded px-3 py-2" min="5" required></div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Free Days (select 1 to 6)</label>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    ${['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'].map(day => `
+                        <label class="flex items-center gap-1 border border-gray-300 rounded px-2 py-1 cursor-pointer hover:bg-gray-50">
+                            <input type="checkbox" class="docFreeDayCheck" value="${day}"> ${day}
+                        </label>
+                    `).join('')}
+                </div>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button onclick="saveDoctor()" class="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition">Add</button>
+                <button onclick="closeDoctorModal()" class="border border-black px-6 py-2 rounded hover:bg-gray-100 transition">Cancel</button>
+            </div>
+        </div>`;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeDoctorModal() {
+    const modal = document.getElementById('doctorModal');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+}
+
+let selectedDoctorToAdd = null;
+
+function searchAvailableDoctors() {
+    const name = document.getElementById('searchDocName').value.toLowerCase();
+    const phone = document.getElementById('searchDocPhone').value.toLowerCase();
+    const email = document.getElementById('searchDocEmail').value.toLowerCase();
+    const list = document.getElementById('availableDoctorsList');
+
+    if (name.length < 3 && phone.length < 3 && email.length < 3) {
+        list.innerHTML = '<p class="p-4 text-gray-500 text-sm text-center">Search for doctors (min 3 chars)</p>';
+        return;
+    }
+
+    const allDocs = [
+        { id: 10, name: "Dr. Karim Adel", phone: "01005556677", email: "karim@clinic.com", license: "MD-9999", specialization: "Neurology" },
+        { id: 11, name: "Dr. Nourhan Samy", phone: "01006667788", email: "nourhan@clinic.com", license: "MD-8888", specialization: "Orthopedics" },
+        { id: 12, name: "Dr. Youssef Hani", phone: "01007778899", email: "youssef@clinic.com", license: "MD-7777", specialization: "ENT" }
+    ];
+
+    const filtered = allDocs.filter(d => {
+        const inClinic = mockData.doctors.find(cd => cd.id === d.id);
+        if (inClinic) return false;
+        return (name.length >= 3 && d.name.toLowerCase().includes(name)) ||
+               (phone.length >= 3 && d.phone.includes(phone)) ||
+               (email.length >= 3 && d.email && d.email.toLowerCase().includes(email));
+    });
+
+    list.innerHTML = filtered.map(d => `
+        <div class="p-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer flex justify-between items-center" onclick="selectDoctorToAdd(${d.id}, '${d.name}', '${d.phone}', '${d.email}', '${d.license}', '${d.specialization}')">
+            <span class="font-medium">${d.name}</span>
+            <span class="text-gray-500 text-sm">${d.phone}</span>
+        </div>
+    `).join('') || '<p class="p-4 text-gray-500 text-sm text-center">No doctors found</p>';
+}
+
+function selectDoctorToAdd(id, name, phone, email, license, specialization) {
+    selectedDoctorToAdd = { id, name, phone, email, license, specialization };
+    document.getElementById('availableDoctorsList').innerHTML = `<p class="p-3 bg-gray-100 font-medium">Selected: ${name}</p>`;
+}
+
+function saveDoctor() {
+    const start = document.getElementById('docStart').value;
+    const end = document.getElementById('docEnd').value;
+    const price = parseInt(document.getElementById('docPrice').value);
+    const duration = parseInt(document.getElementById('docDuration').value);
+    const freeDays = Array.from(document.querySelectorAll('.docFreeDayCheck:checked')).map(cb => cb.value);
+
+    if (!start || !end || !price || !duration) {
+        alert('All required fields must be completed');
+        return;
+    }
+    if (price <= 0 || !Number.isInteger(price)) {
+        alert('Price invalid');
+        return;
+    }
+    const [sh, sm] = start.split(':').map(Number);
+    const [eh, em] = end.split(':').map(Number);
+    if (eh * 60 + em <= sh * 60 + sm) {
+        alert('End time must be after start time');
+        return;
+    }
+    if (!selectedDoctorToAdd) {
+        alert('Please select a doctor');
+        return;
+    }
+    if (mockData.doctors.find(d => d.id === selectedDoctorToAdd.id)) {
+        alert('Doctor is already assigned to this clinic');
+        return;
+    }
+
+    mockData.doctors.push({
+        ...selectedDoctorToAdd,
+        start, end, price, duration, freeDays
+    });
+    selectedDoctorToAdd = null;
+    closeDoctorModal();
+    alert('Doctor added successfully');
+    render();
+}
+
+function openEditDoctorModal(docId) {
+    const doc = mockData.doctors.find(d => d.id === docId);
+    if (!doc) return;
+    const modal = document.getElementById('doctorModal');
+    const content = document.getElementById('doctorModalContent');
+    content.innerHTML = `
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">Update Doctor</h3>
+            <button onclick="closeDoctorModal()" class="p-1 hover:bg-gray-100 rounded"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div><label class="block text-sm font-medium mb-1">Start Time</label><input type="time" id="editStart" value="${doc.start}" class="w-full border border-black rounded px-3 py-2"></div>
+                <div><label class="block text-sm font-medium mb-1">End Time</label><input type="time" id="editEnd" value="${doc.end}" class="w-full border border-black rounded px-3 py-2"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div><label class="block text-sm font-medium mb-1">Price (EGP)</label><input type="number" id="editPrice" value="${doc.price}" class="w-full border border-black rounded px-3 py-2" min="1"></div>
+                <div><label class="block text-sm font-medium mb-1">Duration (min)</label><input type="number" id="editDuration" value="${doc.duration}" class="w-full border border-black rounded px-3 py-2" min="5"></div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Free Days (select 1 to 6)</label>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    ${['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'].map(day => `
+                        <label class="flex items-center gap-1 border border-gray-300 rounded px-2 py-1 cursor-pointer hover:bg-gray-50">
+                            <input type="checkbox" class="editFreeDayCheck" value="${day}" ${doc.freeDays && doc.freeDays.includes(day) ? 'checked' : ''}> ${day}
+                        </label>
+                    `).join('')}
+                </div>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button onclick="updateDoctor(${docId})" class="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition">Save</button>
+                <button onclick="closeDoctorModal()" class="border border-black px-6 py-2 rounded hover:bg-gray-100 transition">Cancel</button>
+            </div>
+        </div>`;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    if (window.lucide) lucide.createIcons();
+}
+
+function updateDoctor(docId) {
+    const doc = mockData.doctors.find(d => d.id === docId);
+    if (!doc) return;
+    const start = document.getElementById('editStart').value;
+    const end = document.getElementById('editEnd').value;
+    const price = parseInt(document.getElementById('editPrice').value);
+    const duration = parseInt(document.getElementById('editDuration').value);
+    const freeDays = Array.from(document.querySelectorAll('.editFreeDayCheck:checked')).map(cb => cb.value);
+
+    if (!start || !end || !price || !duration) {
+        alert('All required fields must be completed');
+        return;
+    }
+    if (price <= 0 || !Number.isInteger(price)) {
+        alert('Price invalid');
+        return;
+    }
+    const [sh, sm] = start.split(':').map(Number);
+    const [eh, em] = end.split(':').map(Number);
+    if (eh * 60 + em <= sh * 60 + sm) {
+        alert('End time must be after start time');
+        return;
+    }
+
+    doc.start = start;
+    doc.end = end;
+    doc.price = price;
+    doc.duration = duration;
+    doc.freeDays = freeDays;
+    closeDoctorModal();
+    alert('Doctor updated successfully');
+    render();
+}
+
+function deleteDoctor(docId) {
+    if (!confirm('Are you sure you want to delete this doctor from the clinic?')) return;
+    mockData.doctors = mockData.doctors.filter(d => d.id !== docId);
+    alert('Doctor removed from clinic');
+    render();
+}
+
+function renderAddAppointment() {
+    const prefillDate = state.selectedDate || '';
+    const prefillTime = state.selectedTime || '';
+    const today = '2026-06-09';
+    const maxDate = '2026-06-23';
+    return `
+        <div class="max-w-4xl mx-auto bg-white border border-black rounded-lg p-8">
+            <h3 class="text-lg font-semibold mb-6">New Appointment</h3>
+            <form onsubmit="event.preventDefault(); handleAddAppointment();" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Select Doctor <span class="text-red-500">*</span></label>
+                    <select id="appDoctor" class="w-full border border-black rounded px-3 py-2 bg-white" required>
+                        <option value="">Choose doctor...</option>
+                        ${mockData.doctors.map(d => `<option value="${d.id}" ${state.homeDoctorId == d.id ? 'selected' : ''}>${d.name} - ${d.specialization}</option>`).join('')}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Patient Type <span class="text-red-500">*</span></label>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="patientType" value="registered" checked onchange="togglePatientType('registered')"> Registered</label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="patientType" value="new" onchange="togglePatientType('new')"> New Patient</label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="patientType" value="old" onchange="togglePatientType('old')"> Old Patient</label>
+                    </div>
+                </div>
+                <div id="registeredPatientSection">
+                    <label class="block text-sm font-medium mb-2">Search Patient</label>
+                    <div class="flex gap-2 mb-2">
+                        <input type="text" id="regSearchName" placeholder="Search by name..." class="flex-1 border border-black rounded px-3 py-2 text-sm" onkeyup="searchRegPatients()">
+                        <input type="text" id="regSearchPhone" placeholder="Search by phone..." class="flex-1 border border-black rounded px-3 py-2 text-sm" onkeyup="searchRegPatients()">
+                        <input type="text" id="regSearchEmail" placeholder="Search by email..." class="flex-1 border border-black rounded px-3 py-2 text-sm" onkeyup="searchRegPatients()">
+                    </div>
+                    <div id="regPatientList" class="border border-gray-200 rounded max-h-40 overflow-y-auto">
+                        ${renderPatientSearchList(mockData.patients.filter(p => p.registered && p.status === 'active'), 'reg')}
+                    </div>
+                    <input type="hidden" id="selectedRegPatient">
+                </div>
+                <div id="newPatientSection" class="hidden space-y-4">
+                    <div><label class="block text-sm font-medium mb-1">Name <span class="text-red-500">*</span></label><input type="text" id="newPatientName" class="w-full border border-black rounded px-3 py-2" placeholder="Patient name"></div>
+                    <div><label class="block text-sm font-medium mb-1">Phone <span class="text-red-500">*</span></label><input type="tel" id="newPatientPhone" class="w-full border border-black rounded px-3 py-2" placeholder="Phone number"></div>
+                </div>
+                <div id="oldPatientSection" class="hidden">
+                    <label class="block text-sm font-medium mb-2">Search Patient</label>
+                    <div class="flex gap-2 mb-2">
+                        <input type="text" id="oldSearchName" placeholder="Search by name..." class="flex-1 border border-black rounded px-3 py-2 text-sm" onkeyup="searchOldPatients()">
+                        <input type="text" id="oldSearchPhone" placeholder="Search by phone..." class="flex-1 border border-black rounded px-3 py-2 text-sm" onkeyup="searchOldPatients()">
+                    </div>
+                    <div id="oldPatientList" class="border border-gray-200 rounded max-h-40 overflow-y-auto">
+                        ${renderPatientSearchList(mockData.patients.filter(p => !p.registered), 'old')}
+                    </div>
+                    <input type="hidden" id="selectedOldPatient">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium mb-1">Date <span class="text-red-500">*</span></label><input type="date" id="appDate" value="${prefillDate}" class="w-full border border-black rounded px-3 py-2" required min="${today}" max="${maxDate}"></div>
+                    <div><label class="block text-sm font-medium mb-1">Time <span class="text-red-500">*</span></label><input type="time" id="appTime" value="${prefillTime}" class="w-full border border-black rounded px-3 py-2" required></div>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition">Submit</button>
+                    <button type="button" onclick="state.selectedDate=null; state.selectedTime=null; navigate('home')" class="border border-black px-6 py-2 rounded hover:bg-gray-100 transition">Cancel</button>
+                </div>
+            </form>
+        </div>`;
+}
+
+function renderPatientSearchList(patients, prefix) {
+    if (patients.length === 0) return '<p class="p-4 text-gray-500 text-sm text-center">No patients found</p>';
+    return patients.map(p => `
+        <div class="p-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer flex justify-between items-center" onclick="selectPatient('${prefix}', ${p.id}, '${p.name}')">
+            <span class="font-medium">${p.name}</span>
+            <span class="text-gray-500 text-sm">${p.phone}${p.email ? ' | ' + p.email : ''}</span>
+        </div>
+    `).join('');
+}
+
+function selectPatient(prefix, id, name) {
+    document.getElementById('selected' + prefix.charAt(0).toUpperCase() + prefix.slice(1) + 'Patient').value = id;
+    const list = document.getElementById(prefix + 'PatientList');
+    list.innerHTML = `<p class="p-3 bg-gray-100 font-medium">Selected: ${name}</p>`;
+}
+
+function searchRegPatients() {
+    const name = document.getElementById('regSearchName').value.toLowerCase();
+    const phone = document.getElementById('regSearchPhone').value.toLowerCase();
+    const email = document.getElementById('regSearchEmail').value.toLowerCase();
+    if (name.length < 3 && phone.length < 3 && email.length < 3) {
+        document.getElementById('regPatientList').innerHTML = renderPatientSearchList(mockData.patients.filter(p => p.registered && p.status === 'active'), 'reg');
+        return;
+    }
+    const filtered = mockData.patients.filter(p => {
+        if (!p.registered || p.status !== 'active') return false;
+        return (name.length >= 3 && p.name.toLowerCase().includes(name)) ||
+               (phone.length >= 3 && p.phone.includes(phone)) ||
+               (email.length >= 3 && p.email && p.email.toLowerCase().includes(email));
+    });
+    document.getElementById('regPatientList').innerHTML = renderPatientSearchList(filtered, 'reg');
+}
+
+function searchOldPatients() {
+    const name = document.getElementById('oldSearchName').value.toLowerCase();
+    const phone = document.getElementById('oldSearchPhone').value.toLowerCase();
+    if (name.length < 3 && phone.length < 3) {
+        document.getElementById('oldPatientList').innerHTML = renderPatientSearchList(mockData.patients.filter(p => !p.registered), 'old');
+        return;
+    }
+    const filtered = mockData.patients.filter(p => {
+        if (p.registered) return false;
+        return (name.length >= 3 && p.name.toLowerCase().includes(name)) ||
+               (phone.length >= 3 && p.phone.includes(phone));
+    });
+    document.getElementById('oldPatientList').innerHTML = renderPatientSearchList(filtered, 'old');
+}
+
+function togglePatientType(type) {
+    const reg = document.getElementById('registeredPatientSection');
+    const neu = document.getElementById('newPatientSection');
+    const old = document.getElementById('oldPatientSection');
+    if (!reg || !neu || !old) return;
+    if (type === 'registered') { reg.classList.remove('hidden'); neu.classList.add('hidden'); old.classList.add('hidden'); }
+    else if (type === 'new') { reg.classList.add('hidden'); neu.classList.remove('hidden'); old.classList.add('hidden'); }
+    else { reg.classList.add('hidden'); neu.classList.add('hidden'); old.classList.remove('hidden'); }
+}
+
+function handleAddAppointment() {
+    const doctorId = document.getElementById('appDoctor').value;
+    const date = document.getElementById('appDate').value;
+    const time = document.getElementById('appTime').value;
+    const patientType = document.querySelector('input[name="patientType"]:checked').value;
+
+    if (!doctorId || !date || !time) {
+        alert('All required fields must be completed');
+        return;
+    }
+
+    const existing = mockData.appointments.find(a => a.doctorId == doctorId && a.date === date && a.time === time && a.status !== 'cancelled');
+    if (existing) {
+        alert('Selected time is not available');
+        return;
+    }
+
+    let patientId;
+    const doctor = mockData.doctors.find(d => d.id == doctorId);
+
+    if (patientType === 'registered') {
+        const selected = document.getElementById('selectedRegPatient').value;
+        if (!selected) { alert('All required fields must be completed'); return; }
+        patientId = parseInt(selected);
+    } else if (patientType === 'new') {
+        const name = document.getElementById('newPatientName').value.trim();
+        const phone = document.getElementById('newPatientPhone').value.trim();
+        if (!name || !phone) { alert('All required fields must be completed'); return; }
+        const newId = Math.max(...mockData.patients.map(p => p.id), 0) + 1;
+        patientId = newId;
+        mockData.patients.push({ id: newId, name, phone, email: null, dob: null, bloodType: null, status: 'non-registered', registered: false });
+    } else {
+        const selected = document.getElementById('selectedOldPatient').value;
+        if (!selected) { alert('All required fields must be completed'); return; }
+        patientId = parseInt(selected);
+    }
+
+    const newAppId = Math.max(...mockData.appointments.map(a => a.id), 0) + 1;
+    mockData.appointments.push({
+        id: newAppId,
+        patientId,
+        doctorId: parseInt(doctorId),
+        date,
+        time,
+        status: 'pending',
+        price: doctor ? doctor.price : 0
+    });
+
+    alert('Appointment created successfully');
+    state.selectedDate = null;
+    state.selectedTime = null;
+    navigate('home');
+}
+
+function renderPatients() {
+    return `
+        <div class="space-y-6">
+            <div class="flex gap-4 bg-white border border-black rounded-lg p-4">
+                <input type="text" id="searchPatName" placeholder="Search by name..." class="flex-1 border border-black rounded px-3 py-2" onkeyup="searchPatients()">
+                <input type="text" id="searchPatPhone" placeholder="Search by phone..." class="flex-1 border border-black rounded px-3 py-2" onkeyup="searchPatients()">
+                <input type="text" id="searchPatEmail" placeholder="Search by email..." class="flex-1 border border-black rounded px-3 py-2" onkeyup="searchPatients()">
+            </div>
+            <div class="bg-white border border-black rounded-lg overflow-hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-100 border-b border-black">
+                        <tr><th class="text-left p-4 font-medium">Name</th><th class="text-left p-4 font-medium">Email</th><th class="text-left p-4 font-medium">Phone</th><th class="text-left p-4 font-medium">Status</th><th class="text-left p-4 font-medium">Action</th></tr>
+                    </thead>
+                    <tbody id="patientsTableBody">
+                        ${renderPatientRows(mockData.patients)}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div id="patientModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+            <div class="bg-white border border-black rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6" id="patientModalContent"></div>
+        </div>`;
+}
+
+function renderPatientRows(patients) {
+    return patients.map(p => `
+        <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+            <td class="p-4 font-medium">${p.name}</td>
+            <td class="p-4">${p.email || '-'}</td>
+            <td class="p-4">${p.phone}</td>
+            <td class="p-4"><span class="px-2 py-1 rounded text-xs border ${p.registered ? 'bg-black text-white' : 'bg-gray-100 text-gray-600'}">${p.registered ? 'Registered' : 'Non-Registered'}</span></td>
+            <td class="p-4"><button onclick="viewPatientDetails(${p.id})" class="px-3 py-1 border border-black rounded text-sm hover:bg-gray-100">View</button></td>
+        </tr>
+    `).join('');
+}
+
+function searchPatients() {
+    const name = document.getElementById('searchPatName').value.toLowerCase();
+    const phone = document.getElementById('searchPatPhone').value.toLowerCase();
+    const email = document.getElementById('searchPatEmail').value.toLowerCase();
+
+    if (name.length < 3 && phone.length < 3 && email.length < 3) {
+        document.getElementById('patientsTableBody').innerHTML = renderPatientRows(mockData.patients);
+        return;
+    }
+
+    const filtered = mockData.patients.filter(p => {
+        return (name.length >= 3 && p.name.toLowerCase().includes(name)) ||
+               (phone.length >= 3 && p.phone.includes(phone)) ||
+               (email.length >= 3 && p.email && p.email.toLowerCase().includes(email));
+    });
+    document.getElementById('patientsTableBody').innerHTML = renderPatientRows(filtered);
+}
+
+function viewPatientDetails(patientId) {
+    const p = mockData.patients.find(x => x.id === patientId);
+    if (!p) return;
+    const modal = document.getElementById('patientModal');
+    const content = document.getElementById('patientModalContent');
+    const history = mockData.medicalHistory.filter(h => h.patientId === patientId);
+    const prescriptions = mockData.prescriptions.filter(pr => pr.patientId === patientId);
+    const apps = mockData.appointments.filter(a => a.patientId === patientId);
+    const chronic = mockData.chronicDiseases.filter(c => c.patientId === patientId);
+    const allergies = mockData.allergies.filter(a => a.patientId === patientId);
+    const labs = mockData.labResults.filter(l => l.patientId === patientId);
+    const radiology = mockData.radiologyResults.filter(r => r.patientId === patientId);
+
+    let html = `
+        <div class="flex justify-between items-start mb-6">
+            <h3 class="text-xl font-bold">Patient Details</h3>
+            <button onclick="document.getElementById('patientModal').classList.add('hidden'); document.getElementById('patientModal').classList.remove('flex');" class="p-1 hover:bg-gray-100 rounded"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>`;
+
+    if (!p.registered) {
+        html += `<div class="p-4 bg-yellow-50 border border-yellow-200 rounded mb-4 text-sm text-yellow-800">Patient doesn't register in system</div>`;
+    }
+
+    html += `
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="p-4 border border-gray-200 rounded"><span class="text-gray-500 text-sm">Name</span><p class="font-medium">${p.name}</p></div>
+            <div class="p-4 border border-gray-200 rounded"><span class="text-gray-500 text-sm">Email</span><p class="font-medium">${p.email || '-'}</p></div>
+            <div class="p-4 border border-gray-200 rounded"><span class="text-gray-500 text-sm">Phone</span><p class="font-medium">${p.phone}</p></div>
+            <div class="p-4 border border-gray-200 rounded"><span class="text-gray-500 text-sm">Date of Birth</span><p class="font-medium">${p.dob || '-'}</p></div>
+            <div class="p-4 border border-gray-200 rounded"><span class="text-gray-500 text-sm">Blood Type</span><p class="font-medium">${p.bloodType || '-'}</p></div>
+        </div>
+        ${renderDetailTable('Medical History', ['Date', 'Condition', 'Notes'], history, ['date', 'condition', 'notes'])}
+        ${renderDetailTable('Prescriptions', ['Date', 'Doctor', 'Details'], prescriptions.map(pr => {
+            const doc = mockData.doctors.find(d => d.id === pr.doctorId);
+            return { ...pr, doctor: doc ? doc.name : '' };
+        }), ['date', 'doctor', 'details'])}
+        
+        ${renderDetailTable('Chronic Diseases', ['Disease', 'Notes'], chronic, ['name', 'notes'])}
+        ${renderDetailTable('Allergies', ['Allergy', 'Notes'], allergies, ['name', 'notes'])}
+        ${renderDetailTable('Lab Results', ['Test', 'Date', 'Result'], labs, ['testName', 'date', 'result'])}
+        ${renderDetailTable('Radiology Results', ['Scan', 'Date', 'Result'], radiology, ['scanType', 'date', 'result'])}
+    `;
+    content.innerHTML = html;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    if (window.lucide) lucide.createIcons();
+}
+
+function renderDetailTable(title, headers, data, keys) {
+    if (data.length === 0) return '';
+    return `
+        <div class="mb-6">
+            <h4 class="font-semibold mb-2 border-b border-black pb-1 inline-block">${title}</h4>
+            <table class="w-full text-sm mt-2">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                    <tr>${headers.map(h => `<th class="text-left p-2 font-medium">${h}</th>`).join('')}</tr>
+                </thead>
+                <tbody>
+                    ${data.map(row => `<tr class="border-b border-gray-100">${keys.map(k => `<td class="p-2">${row[k] || '-'}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+            </table>
+        </div>`;
+}
+
+function renderDoctors() {
+    return `
+        <div class="space-y-6">
+            <h3 class="font-semibold text-lg">Doctors Working in Clinic</h3>
+            <div class="bg-white border border-black rounded-lg overflow-hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-100 border-b border-black">
+                        <tr><th class="text-left p-4 font-medium">Name</th><th class="text-left p-4 font-medium">Phone</th><th class="text-left p-4 font-medium">Medical License</th><th class="text-left p-4 font-medium">Email</th><th class="text-left p-4 font-medium">Specialization</th></tr>
+                    </thead>
+                    <tbody>
+                        ${mockData.doctors.map(doc => `
+                            <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+                                <td class="p-4 font-medium">${doc.name}</td>
+                                <td class="p-4">${doc.phone}</td>
+                                <td class="p-4">${doc.license}</td>
+                                <td class="p-4">${doc.email}</td>
+                                <td class="p-4">${doc.specialization}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>`;
+}
+
+function renderAdmins() {
+    return `
+        <div class="space-y-6">
+            <h3 class="font-semibold text-lg">Admins</h3>
+            <div class="bg-white border border-black rounded-lg overflow-hidden">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-100 border-b border-black">
+                        <tr><th class="text-left p-4 font-medium">Name</th><th class="text-left p-4 font-medium">Phone</th><th class="text-left p-4 font-medium">Email</th><th class="text-left p-4 font-medium">Action</th></tr>
+                    </thead>
+                    <tbody>
+                        ${mockData.admins.map(admin => `
+                            <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+                                <td class="p-4 font-medium">${admin.name}</td>
+                                <td class="p-4">${admin.phone}</td>
+                                <td class="p-4">${admin.email}</td>
+                                <td class="p-4"><button onclick="showAuditLogs()" class="px-3 py-1 border border-black rounded text-sm hover:bg-gray-100">View Logs</button></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div id="auditModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+            <div class="bg-white border border-black rounded-lg max-w-2xl w-full p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold">Audit Logs</h3>
+                    <button onclick="document.getElementById('auditModal').classList.add('hidden'); document.getElementById('auditModal').classList.remove('flex');" class="p-1 hover:bg-gray-100 rounded"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-100 border-b border-black">
+                        <tr><th class="text-left p-3 font-medium">Admin</th><th class="text-left p-3 font-medium">Action</th><th class="text-left p-3 font-medium">Date</th></tr>
+                    </thead>
+                    <tbody>
+                        ${mockData.auditLogs.map(log => `
+                            <tr class="border-b border-gray-100"><td class="p-3">${log.admin}</td><td class="p-3">${log.action}</td><td class="p-3 text-gray-500">${log.date}</td></tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <div class="mt-4 flex justify-end">
+                    <button onclick="document.getElementById('auditModal').classList.add('hidden'); document.getElementById('auditModal').classList.remove('flex');" class="border border-black px-4 py-2 rounded hover:bg-gray-100">Close</button>
+                </div>
+            </div>
+        </div>`;
+}
+
+function showAuditLogs() {
+    const modal = document.getElementById('auditModal');
+    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+}
+
+function renderAddPrescription() {
+    const today = "2026-06-09";
+    const todayApps = mockData.appointments.filter(a => a.date === today);
+    const uniquePatients = [];
+    const seen = new Set();
+    todayApps.forEach(a => {
+        if (!seen.has(a.patientId)) {
+            seen.add(a.patientId);
+            const p = mockData.patients.find(pt => pt.id === a.patientId);
+            if (p) uniquePatients.push({ ...p, appId: a.id, doctorId: a.doctorId, date: a.date });
+        }
+    });
+
+    return `
+        <div class="max-w-2xl mx-auto bg-white border border-black rounded-lg p-8">
+            <h3 class="text-lg font-semibold mb-6">Add Prescription</h3>
+            <form onsubmit="event.preventDefault(); handleAddPrescription();" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Select Patient (Today's Appointments) <span class="text-red-500">*</span></label>
+                    <select id="prescPatient" class="w-full border border-black rounded px-3 py-2 bg-white" required>
+                        <option value="">Choose patient...</option>
+                        ${uniquePatients.map(p => `<option value="${p.id}" data-doctor="${p.doctorId}" data-date="${p.date}">${p.name} - ${p.phone}</option>`).join('')}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Prescription Details <span class="text-red-500">*</span></label>
+                    <textarea id="prescDetails" rows="5" class="w-full border border-black rounded px-3 py-2 bg-white" placeholder="Enter prescription details..." required></textarea>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition">Add</button>
+                    <button type="button" onclick="navigate('home')" class="border border-black px-6 py-2 rounded hover:bg-gray-100 transition">Cancel</button>
+                </div>
+            </form>
+        </div>`;
+}
+
+function renderProfile() {
+    const admin = state.user ? mockData.admins.find(a => a.email === state.user.email) : null;
+    if (!admin) return '<div class="p-8 text-center">Please login first</div>';
+
+    const memberSince = state.user && state.user.memberSince ? state.user.memberSince : '2024-01-15';
+    const lastLogin = state.user && state.user.lastLogin ? state.user.lastLogin : '2026-06-09 08:30';
+
+    return `
+        <div class="max-w-2xl mx-auto bg-white border border-black rounded-lg p-8">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-16 h-16 bg-black text-white rounded-full flex items-center justify-center">
+                    <i data-lucide="user" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold">${admin.name}</h3>
+                    <p class="text-gray-500 text-sm">${admin.email}</p>
+                </div>
+            </div>
+            <div class="space-y-4 mb-8">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 border border-gray-200 rounded">
+                        <span class="text-gray-500 text-sm block">Name</span>
+                        <p class="font-medium">${admin.name}</p>
+                    </div>
+                    <div class="p-4 border border-gray-200 rounded">
+                        <span class="text-gray-500 text-sm block">Phone</span>
+                        <p class="font-medium">${admin.phone}</p>
+                    </div>
+                    <div class="p-4 border border-gray-200 rounded">
+                        <span class="text-gray-500 text-sm block">Email</span>
+                        <p class="font-medium">${admin.email}</p>
+                    </div>
+                    <div class="p-4 border border-gray-200 rounded">
+                        <span class="text-gray-500 text-sm block">Last Login</span>
+                        <p class="font-medium">${lastLogin}</p>
+                    </div>
+                    <div class="p-4 border border-gray-200 rounded col-span-2">
+                        <span class="text-gray-500 text-sm block">Member Since</span>
+                        <p class="font-medium">${memberSince}</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="navigate('profile-update')" class="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition">Update Profile</button>
+        </div>`;
+}
+
+function renderUpdateProfile() {
+    const admin = state.user ? mockData.admins.find(a => a.email === state.user.email) : null;
+    if (!admin) return '<div class="p-8 text-center">Please login first</div>';
+
+    return `
+        <div class="max-w-2xl mx-auto bg-white border border-black rounded-lg p-8">
+            <h3 class="text-lg font-semibold mb-6">Update Profile</h3>
+            <form onsubmit="event.preventDefault(); handleUpdateProfile();" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Phone</label>
+                    <input type="tel" id="profilePhone" value="${admin.phone}" class="w-full border border-black rounded px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email <span class="text-red-500">*</span></label>
+                    <input type="email" id="profileEmail" value="${admin.email}" class="w-full border border-black rounded px-3 py-2" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Current Password <span class="text-red-500">*</span></label>
+                    <input type="password" id="profileCurrentPass" class="w-full border border-black rounded px-3 py-2" placeholder="Enter current password" required minlength="8">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">New Password <span class="text-red-500">*</span></label>
+                    <input type="password" id="profileNewPass" class="w-full border border-black rounded px-3 py-2" placeholder="Min 8 characters" required minlength="8">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Confirm Password <span class="text-red-500">*</span></label>
+                    <input type="password" id="profileConfirmPass" class="w-full border border-black rounded px-3 py-2" placeholder="Confirm new password" required minlength="8">
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="submit" class="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition">Update</button>
+                    <button type="button" onclick="navigate('profile')" class="border border-black px-6 py-2 rounded hover:bg-gray-100 transition">Cancel</button>
+                </div>
+            </form>
+        </div>`;
+}
+
+function handleUpdateProfile() {
+    const phone = document.getElementById('profilePhone').value.trim();
+    const email = document.getElementById('profileEmail').value.trim();
+    const currentPass = document.getElementById('profileCurrentPass').value;
+    const newPass = document.getElementById('profileNewPass').value;
+    const confirmPass = document.getElementById('profileConfirmPass').value;
+
+    if (!email || !currentPass || !newPass || !confirmPass) {
+        alert('All required fields must be completed');
+        return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        alert('Invalid email format');
+        return;
+    }
+
+    if (newPass.length < 8) {
+        alert('Invalid password format');
+        return;
+    }
+
+    if (newPass !== confirmPass) {
+        alert('Passwords do not match');
+        return;
+    }
+
+    const admin = mockData.admins.find(a => a.email === state.user.email);
+    if (!admin) {
+        alert('Password incorrect');
+        return;
+    }
+
+    const emailExists = mockData.admins.find(a => a.email === email && a.id !== admin.id);
+    if (emailExists) {
+        alert('This email already exist in system');
+        return;
+    }
+
+    admin.phone = phone || admin.phone;
+    admin.email = email;
+    state.user.email = email;
+    state.user.name = admin.name;
+    state.user.lastLogin = new Date().toLocaleString('sv').replace('T', ' ').substring(0, 16);
+
+    alert('Profile updated successfully');
+    navigate('profile');
+}
+
+function handleAddPrescription() {
+    const patientId = parseInt(document.getElementById('prescPatient').value);
+    const details = document.getElementById('prescDetails').value.trim();
+    const select = document.getElementById('prescPatient');
+    const option = select.options[select.selectedIndex];
+    const doctorId = option ? parseInt(option.getAttribute('data-doctor')) : null;
+    const date = option ? option.getAttribute('data-date') : null;
+
+    if (!patientId || !details) {
+        alert('All required fields must be completed');
+        return;
+    }
+
+    const newId = Math.max(...mockData.prescriptions.map(p => p.id), 0) + 1;
+    mockData.prescriptions.push({
+        id: newId,
+        patientId,
+        doctorId: doctorId || mockData.doctors[0].id,
+        date: date || '2026-06-09',
+        details
+    });
+    alert('Prescription added successfully');
+    navigate('home');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MediCare - Patient App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #000000;
+            --primary-dark: #1a1a1a;
+            --secondary: #f5f5f5;
+            --danger: #000000;
+            --warning: #333333;
+            --success: #000000;
+            --dark: #000000;
+            --gray: #666666;
+            --light-gray: #f5f5f5;
+            --white: #ffffff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.12);
+            --radius: 16px;
+            --radius-sm: 12px;
+            --border: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #e8e8e8;
+            color: var(--dark);
+            overflow-x: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #app {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--light-gray);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.15);
+        }
+
+        ::-webkit-scrollbar { width: 0; }
+
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .w-full { width: 100%; }
+        .text-center { text-align: center; }
+        .text-sm { font-size: 13px; }
+        .text-xs { font-size: 11px; }
+        .text-lg { font-size: 18px; font-weight: 600; }
+        .text-xl { font-size: 22px; font-weight: 700; }
+        .text-primary { color: var(--primary); }
+        .text-gray { color: var(--gray); }
+        .text-danger { color: var(--danger); }
+        .bg-white { background: var(--white); }
+        .p-4 { padding: 16px; }
+        .p-3 { padding: 12px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-3 { margin-top: 12px; }
+        .mt-4 { margin-top: 16px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-4 { margin-bottom: 16px; }
+        .rounded { border-radius: var(--radius); }
+        .shadow { box-shadow: var(--shadow); }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:active { background: #333333; transform: scale(0.98); }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: #000000;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 12px;
+            width: auto;
+            border-radius: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            background: white;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #000000;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--white);
+            padding: 16px;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--white);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 20px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            z-index: 1000;
+            border-radius: 20px 20px 0 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--gray);
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+
+        .nav-item i { font-size: 20px; }
+        .nav-item.active { color: var(--primary); background: var(--secondary); }
+        .nav-item:active { transform: scale(0.9); }
+
+        .content {
+            padding: 80px 16px 100px;
+            min-height: 100vh;
+        }
+
+        .content.no-header { padding-top: 16px; }
+        .content.no-footer { padding-bottom: 16px; }
+
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-icon.blue { background: #000000; color: #ffffff; }
+        .stat-icon.red { background: #333333; color: #ffffff; }
+        .stat-icon.green { background: #666666; color: #ffffff; }
+        .stat-icon.orange { background: #999999; color: #ffffff; }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .doctor-card {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .doctor-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            flex-shrink: 0;
+            border: 2px solid #333;
+        }
+
+        .doctor-info { flex: 1; }
+        .doctor-name { font-weight: 700; font-size: 15px; }
+        .doctor-clinic { font-size: 13px; color: var(--gray); margin-top: 2px; }
+        .doctor-action { margin-top: 8px; }
+
+        .search-bar {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 14px 14px 14px 44px;
+            border: none;
+            border-radius: var(--radius);
+            background: white;
+            font-size: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .horizontal-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+
+        .scroll-item {
+            min-width: 140px;
+            background: white;
+            border-radius: var(--radius);
+            padding: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table th {
+            background: #000000;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .data-table td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table tr:active { background: #f8f9fa; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title { font-size: 18px; font-weight: 700; }
+
+        .close-btn {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .radio-option {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .radio-option.selected {
+            border-color: #000000;
+            background: #000000;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .time-slot {
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .time-slot.selected {
+            border-color: #000000;
+            background: #000000;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .time-slot.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+            background: #f1f1f1;
+        }
+
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #000000;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            z-index: 3000;
+            opacity: 0;
+            transition: all 0.3s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.error { background: #000000; color: #ffffff; }
+        .toast.success { background: #333333; color: #ffffff; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page { animation: fadeIn 0.3s; }
+
+        .login-logo {
+            width: 100px;
+            height: 100px;
+            background: #000000;
+            border-radius: 24px;
+            margin: 40px auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 3px solid #333333;
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: #000000;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 8px;
+            text-decoration: underline;
+        }
+
+        .link-text {
+            color: var(--gray);
+            font-size: 13px;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .profile-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px;
+            background: #000000;
+            color: white;
+            border-radius: 0 0 24px 24px;
+            margin: -80px -16px 16px;
+            padding-top: 100px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #000000;
+            margin-bottom: 12px;
+            border: 4px solid rgba(255,255,255,0.3);
+        }
+
+        .profile-name { font-size: 20px; font-weight: 700; }
+        .profile-email { opacity: 0.9; font-size: 14px; margin-top: 4px; }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 24px 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .notif-card {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .notif-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #000000;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .notif-body { flex: 1; }
+        .notif-title { font-weight: 600; font-size: 14px; }
+        .notif-text { font-size: 13px; color: var(--gray); margin-top: 4px; }
+        .notif-date { font-size: 11px; color: var(--gray); margin-top: 4px; }
+
+        .content-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            background: var(--light-gray);
+            filter: grayscale(100%);
+        }
+
+        .content-meta {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            background: #000000;
+            color: #ffffff;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .calendar-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+
+        .day-box {
+            min-width: 60px;
+            padding: 12px 8px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .day-box.selected {
+            border-color: #000000;
+            background: #000000;
+            color: white;
+        }
+
+        .day-name { font-size: 11px; text-transform: uppercase; }
+        .day-num { font-size: 18px; font-weight: 700; margin-top: 4px; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-pending { background: #000000; color: #ffffff; }
+        .badge-confirmed { background: #333333; color: #ffffff; }
+        .badge-cancelled { background: #666666; color: #ffffff; }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .icon-btn.delete { background: #000000; color: #ffffff; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+
+    <div id="toast" class="toast"></div>
+
+    <!-- LOGIN PAGE -->
+    <div id="page-login" class="page content no-header no-footer">
+        <div class="login-logo">
+            <i class="fas fa-heart-pulse"></i>
+        </div>
+        <div class="login-title">Welcome Back</div>
+        <div class="login-subtitle">Sign in to access your health records</div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" id="loginEmail" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-input" id="loginPassword" placeholder="Enter password (min 8 chars)" minlength="8" required>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </form>
+
+        <div class="flex justify-between mt-3">
+            <button class="link-btn" onclick="showPage('page-forgot')">Forgot Password?</button>
+            <button class="link-btn" onclick="window.open('https://wa.me/1234567890','_blank')">
+                <i class="fab fa-whatsapp"></i> Contact Admin
+            </button>
+        </div>
+
+        <div class="link-text mt-4">
+            Don't have an account? 
+            <button class="link-btn" onclick="showPage('page-signup')" style="display:inline;padding:0;">Sign Up</button>
+        </div>
+    </div>
+    <!-- FORGOT PASSWORD -->
+    <div id="page-forgot" class="page content no-header no-footer hidden">
+        <div class="login-logo" style="margin-top:20px;">
+            <i class="fas fa-key"></i>
+        </div>
+        <div class="login-title">Reset Password</div>
+        <div class="login-subtitle">We'll send a reset link to your email</div>
+
+        <form id="forgotForm" onsubmit="handleForgot(event)">
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" id="forgotEmail" placeholder="Enter your email" required>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3">
+                <i class="fas fa-paper-plane"></i> Send Reset Link
+            </button>
+        </form>
+
+        <div id="resetSection" class="hidden mt-4" style="border-top:2px solid #e0e0e0;padding-top:20px;">
+            <div class="login-subtitle">Enter your new password</div>
+            <form onsubmit="handleReset(event)">
+                <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <input type="password" class="form-input" minlength="8" placeholder="Min 8 characters" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" class="form-input" minlength="8" placeholder="Confirm password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Reset Password
+                </button>
+            </form>
+        </div>
+
+        <div class="text-center mt-4">
+            <button class="link-btn" onclick="showPage('page-login')">
+                <i class="fas fa-arrow-left"></i> Back to Login
+            </button>
+        </div>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="page-signup" class="page content no-header no-footer hidden">
+        <div class="login-logo" style="margin-top:10px;">
+            <i class="fas fa-user-plus"></i>
+        </div>
+        <div class="login-title">Create Account</div>
+        <div class="login-subtitle">Join us for better healthcare</div>
+
+        <button class="btn btn-outline mb-3" onclick="showToast('Doctor signup coming soon','info')">
+            <i class="fas fa-user-md"></i> I am a Doctor
+        </button>
+
+        <form id="signupForm" onsubmit="handleSignup(event)">
+            <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" class="form-input" minlength="2" placeholder="Your full name" required>
+            </div>
+            <div class="input-group">
+                <div class="form-group" style="flex:1;">
+                    <label class="form-label">Phone *</label>
+                    <input type="tel" class="form-input" placeholder="Egypt number" required>
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label class="form-label">National ID *</label>
+                    <input type="text" class="form-input" placeholder="National ID" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Address</label>
+                <input type="text" class="form-input" placeholder="Your address (min 3 words)">
+            </div>
+            <div class="input-group">
+                <div class="form-group" style="flex:1;">
+                    <label class="form-label">Email *</label>
+                    <input type="email" class="form-input" id="signupEmail" placeholder="Email address" required>
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label class="form-label">Password *</label>
+                    <input type="password" class="form-input" minlength="8" placeholder="Min 8 chars" required>
+                </div>
+            </div>
+            <div class="input-group">
+                <div class="form-group" style="flex:1;">
+                    <label class="form-label">Gender *</label>
+                    <select class="form-select" required>
+                        <option value="">Select</option>
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label class="form-label">Blood Type</label>
+                    <select class="form-select">
+                        <option value="">Select</option>
+                        <option>A-</option><option>O-</option><option>B-</option>
+                        <option>A+</option><option>B+</option><option>O+</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Date of Birth *</label>
+                <input type="date" class="form-input" required>
+            </div>
+
+            <div class="section-title">Medical Records</div>
+
+            <div class="card p-3 mb-2">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-bold"><i class="fas fa-history text-primary"></i> Medical History</span>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="openModal('modal-medical')">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div id="signup-medical-list" class="text-xs text-gray">No records added yet</div>
+            </div>
+
+            <div class="card p-3 mb-2">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-bold"><i class="fas fa-disease text-danger"></i> Chronic Diseases</span>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="openModal('modal-chronic')">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div id="signup-chronic-list" class="text-xs text-gray">No records added yet</div>
+            </div>
+
+            <div class="card p-3 mb-2">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-bold"><i class="fas fa-allergies text-warning"></i> Allergies</span>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="openModal('modal-allergy')">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div id="signup-allergy-list" class="text-xs text-gray">No records added yet</div>
+            </div>
+
+            <div class="card p-3 mb-2">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-bold"><i class="fas fa-flask text-primary"></i> Lab Results</span>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="openModal('modal-lab')">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div id="signup-lab-list" class="text-xs text-gray">No records added yet</div>
+            </div>
+
+            <div class="card p-3 mb-2">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-bold"><i class="fas fa-x-ray text-primary"></i> Radiology Results</span>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="openModal('modal-radiology')">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+                <div id="signup-radiology-list" class="text-xs text-gray">No records added yet</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-3">
+                <i class="fas fa-user-check"></i> Create Account
+            </button>
+            <button type="button" class="btn btn-outline mt-2" onclick="showPage('page-login')">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+        </form>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page hidden">
+        <div class="app-header">
+            <div class="header-title"><i class="fas fa-heart-pulse text-primary"></i> MediCare</div>
+            <div class="header-icon" onclick="showPage('page-profile')">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+        <div class="content">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="homeSearch" placeholder="Search doctors by name, phone or clinic..." onkeyup="searchDoctors()">
+            </div>
+
+            <div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+                <div class="card stat-card">
+                    <div class="stat-icon blue"><i class="fas fa-calendar-check"></i></div>
+                    <div>
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Appointments</div>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon red"><i class="fas fa-calendar-times"></i></div>
+                    <div>
+                        <div class="stat-value">2</div>
+                        <div class="stat-label">Canceled</div>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon green"><i class="fas fa-prescription"></i></div>
+                    <div>
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">Prescriptions</div>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+                    <div>
+                        <div class="stat-value">1</div>
+                        <div class="stat-label">Unconfirmed</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-bold">Last Appointment</span>
+                    <span class="text-xs text-gray">Jun 15, 2026</span>
+                </div>
+                <div class="doctor-card">
+                    <div class="doctor-avatar" style="width:48px;height:48px;font-size:18px;">DR</div>
+                    <div class="doctor-info">
+                        <div class="doctor-name">Dr. Ahmed Hassan</div>
+                        <div class="doctor-clinic"><i class="fas fa-hospital"></i> Cairo Medical Center</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Previously Visited</div>
+            <div class="horizontal-scroll" id="previousDoctors"></div>
+
+            <div class="section-title">Available Doctors</div>
+            <div id="doctorList"></div>
+        </div>
+    </div>
+
+    <!-- BOOK APPOINTMENT -->
+    <div id="page-book" class="page hidden">
+        <div class="app-header">
+            <div class="header-icon" onclick="showPage('page-home')"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-title">Book Appointment</div>
+            <div style="width:40px;"></div>
+        </div>
+        <div class="content">
+            <div class="card">
+                <div class="doctor-card mb-3">
+                    <div class="doctor-avatar">DR</div>
+                    <div class="doctor-info">
+                        <div class="doctor-name" id="bookDocName">Dr. Ahmed Hassan</div>
+                        <div class="doctor-clinic" id="bookClinicName">Cairo Medical Center</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Appointment For</div>
+            <div class="radio-group">
+                <div class="radio-option selected" onclick="selectBookType(this,'me')">
+                    <i class="fas fa-user mb-1"></i><br>Me
+                </div>
+                <div class="radio-option" onclick="selectBookType(this,'other')">
+                    <i class="fas fa-user-friends mb-1"></i><br>Another One
+                </div>
+            </div>
+
+            <div id="bookOtherFields" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">Patient Name *</label>
+                    <input type="text" class="form-input" placeholder="Enter patient name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone *</label>
+                    <input type="tel" class="form-input" placeholder="Enter phone number">
+                </div>
+            </div>
+
+            <div class="section-title">Select Date</div>
+            <div class="calendar-strip" id="calendarStrip"></div>
+
+            <div class="section-title">Select Time</div>
+            <div class="time-slots" id="timeSlots">
+                <div class="time-slot">09:00 AM</div>
+                <div class="time-slot">10:00 AM</div>
+                <div class="time-slot selected">11:00 AM</div>
+                <div class="time-slot">12:00 PM</div>
+                <div class="time-slot disabled">01:00 PM</div>
+                <div class="time-slot">02:00 PM</div>
+                <div class="time-slot">03:00 PM</div>
+                <div class="time-slot">04:00 PM</div>
+                <div class="time-slot disabled">05:00 PM</div>
+            </div>
+
+            <button class="btn btn-primary mt-4" onclick="confirmBooking()">
+                <i class="fas fa-check-circle"></i> Confirm Booking
+            </button>
+            <button class="btn btn-outline mt-2" onclick="showPage('page-home')">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+        </div>
+    </div>
+
+    <!-- VIEW APPOINTMENTS -->
+    <div id="page-appointments" class="page hidden">
+        <div class="app-header">
+            <div class="header-title"><i class="fas fa-calendar-alt text-primary"></i> My Appointments</div>
+            <div class="header-icon" onclick="showPage('page-home')"><i class="fas fa-home"></i></div>
+        </div>
+        <div class="content">
+            <div class="radio-group" style="margin-bottom:16px;">
+                <div class="radio-option selected" style="flex:1;" onclick="switchApptTab(this,'my')">My Appointments</div>
+                <div class="radio-option" style="flex:1;" onclick="switchApptTab(this,'others')">For Others</div>
+            </div>
+
+            <div id="appt-my">
+                <div class="card">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="doctor-card" style="align-items:flex-start;">
+                            <div class="doctor-avatar" style="width:40px;height:40px;font-size:14px;">AH</div>
+                            <div class="doctor-info">
+                                <div class="doctor-name">Dr. Ahmed Hassan</div>
+                                <div class="doctor-clinic"><i class="fas fa-hospital"></i> Cairo Medical</div>
+                                <div class="doctor-clinic"><i class="fas fa-map-marker-alt"></i> 123 Nile St.</div>
+                            </div>
+                        </div>
+                        <span class="badge badge-pending">Pending</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-3" style="border-top:1px solid #e0e0e0;padding-top:12px;">
+                        <div>
+                            <div class="text-sm font-bold">Jun 12, 2026</div>
+                            <div class="text-xs text-gray">10:00 AM</div>
+                        </div>
+                        <div class="text-sm font-bold text-primary">150 EGP</div>
+                        <button class="btn btn-sm btn-danger" onclick="cancelAppt(this)">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="doctor-card" style="align-items:flex-start;">
+                            <div class="doctor-avatar" style="width:40px;height:40px;font-size:14px;">SM</div>
+                            <div class="doctor-info">
+                                <div class="doctor-name">Dr. Sara Mohamed</div>
+                                <div class="doctor-clinic"><i class="fas fa-hospital"></i> City Clinic</div>
+                                <div class="doctor-clinic"><i class="fas fa-map-marker-alt"></i> 45 Ramses St.</div>
+                            </div>
+                        </div>
+                        <span class="badge badge-confirmed">Confirmed</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-3" style="border-top:1px solid #e0e0e0;padding-top:12px;">
+                        <div>
+                            <div class="text-sm font-bold">Jun 20, 2026</div>
+                            <div class="text-xs text-gray">02:00 PM</div>
+                        </div>
+                        <div class="text-sm font-bold text-primary">200 EGP</div>
+                        <button class="btn btn-sm btn-danger" onclick="cancelAppt(this)">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="appt-others" class="hidden">
+                <div class="empty-state">
+                    <i class="fas fa-user-friends"></i>
+                    <div>No appointments for others yet</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEDICAL CONTENT -->
+    <div id="page-medical" class="page hidden">
+        <div class="app-header">
+            <div class="header-title"><i class="fas fa-book-medical text-primary"></i> Medical Content</div>
+            <div class="header-icon" onclick="showPage('page-home')"><i class="fas fa-home"></i></div>
+        </div>
+        <div class="content">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search by title, author or category..." onkeyup="filterContent(this.value)">
+            </div>
+
+            <div id="contentList">
+                <div class="card content-card" onclick="showContentDetail('Diabetes Management','Dr. Khaled Ali','Health','Ministry of Health')">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Crect fill='%23000000' width='400' height='200'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' font-size='20' fill='%23ffffff'%3EMedical Image%3C/text%3E%3C/svg%3E" alt="Content">
+                    <div class="text-lg">Diabetes Management</div>
+                    <div class="text-sm text-gray">By Dr. Khaled Ali</div>
+                    <div class="content-meta">
+                        <span class="tag">Health</span>
+                        <span class="tag">Ministry of Health</span>
+                    </div>
+                </div>
+
+                <div class="card content-card" onclick="showContentDetail('Healthy Nutrition','Dr. Nourhan Said','Nutrition','WHO')">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Crect fill='%23333333' width='400' height='200'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' font-size='20' fill='%23ffffff'%3ENutrition%3C/text%3E%3C/svg%3E" alt="Content">
+                    <div class="text-lg">Healthy Nutrition</div>
+                    <div class="text-sm text-gray">By Dr. Nourhan Said</div>
+                    <div class="content-meta">
+                        <span class="tag">Nutrition</span>
+                        <span class="tag">WHO</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Detail -->
+    <div id="page-content-detail" class="page hidden">
+        <div class="app-header">
+            <div class="header-icon" onclick="showPage('page-medical')"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-title">Article</div>
+            <div style="width:40px;"></div>
+        </div>
+        <div class="content">
+            <div class="card">
+                <div class="text-xl mb-2" id="detailTitle">Title</div>
+                <div class="flex gap-2 mb-3">
+                    <span class="tag" id="detailAuthor">Author</span>
+                    <span class="tag" id="detailCategory">Category</span>
+                </div>
+                <div class="text-sm text-gray mb-3"><i class="fas fa-globe"></i> Source: <span id="detailSource">Source</span></div>
+                <div class="text-sm" style="line-height:1.8;">
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="page-notifications" class="page hidden">
+        <div class="app-header">
+            <div class="header-title"><i class="fas fa-bell text-primary"></i> Notifications</div>
+            <div class="header-icon" onclick="showPage('page-home')"><i class="fas fa-home"></i></div>
+        </div>
+        <div class="content">
+            <div class="card notif-card">
+                <div class="notif-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="notif-body">
+                    <div class="notif-title">Appointment Confirmed</div>
+                    <div class="notif-text">Your appointment with Dr. Ahmed on June 12 has been confirmed.</div>
+                    <div class="notif-date"><i class="far fa-clock"></i> 2 hours ago</div>
+                </div>
+            </div>
+            <div class="card notif-card">
+                <div class="notif-icon"><i class="fas fa-prescription"></i></div>
+                <div class="notif-body">
+                    <div class="notif-title">New Prescription</div>
+                    <div class="notif-text">Dr. Sara added a new prescription to your records.</div>
+                    <div class="notif-date"><i class="far fa-clock"></i> Yesterday</div>
+                </div>
+            </div>
+            <div class="card notif-card">
+                <div class="notif-icon"><i class="fas fa-info-circle"></i></div>
+                <div class="notif-body">
+                    <div class="notif-title">System Update</div>
+                    <div class="notif-text">New features available in the app. Update now!</div>
+                    <div class="notif-date"><i class="far fa-clock"></i> 3 days ago</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="page-profile" class="page hidden">
+        <div class="app-header">
+            <div class="header-icon" onclick="showPage('page-home')"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-title">My Profile</div>
+            <div class="header-icon" onclick="showPage('page-home')"><i class="fas fa-home"></i></div>
+        </div>
+        <div class="content" style="padding-top:0;">
+            <div class="profile-header">
+                <div class="profile-avatar"><i class="fas fa-user"></i></div>
+                <div class="profile-name">Abdelhamed Elhadad</div>
+                <div class="profile-email">abdelhamed@email.com</div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">
+                    <div><span class="text-gray">National ID</span><br><strong>12345678901234</strong></div>
+                    <div><span class="text-gray">Phone</span><br><strong>+20 100 123 4567</strong></div>
+                    <div><span class="text-gray">Gender</span><br><strong>Male</strong></div>
+                    <div><span class="text-gray">Blood Type</span><br><strong>O+</strong></div>
+                    <div><span class="text-gray">Date of Birth</span><br><strong>Jan 01, 1990</strong></div>
+                    <div><span class="text-gray">Address</span><br><strong>Cairo, Egypt</strong></div>
+                </div>
+            </div>
+
+            <div class="section-title">
+                Medical History
+                <button class="btn btn-sm btn-primary" onclick="openModal('modal-medical')"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="card" style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Condition</th><th>Notes</th><th>Action</th></tr></thead>
+                    <tbody>
+                        <tr><td>2025-03-10</td><td>Hypertension</td><td>Controlled</td><td><button class="icon-btn delete"><i class="fas fa-trash"></i></button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title">
+                Chronic Diseases
+                <button class="btn btn-sm btn-primary" onclick="openModal('modal-chronic')"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="card" style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead><tr><th>Disease</th><th>Notes</th><th>Action</th></tr></thead>
+                    <tbody>
+                        <tr><td>Diabetes Type 2</td><td>On medication</td><td><button class="icon-btn delete"><i class="fas fa-trash"></i></button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title">
+                Allergies
+                <button class="btn btn-sm btn-primary" onclick="openModal('modal-allergy')"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="card" style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead><tr><th>Allergy</th><th>Notes</th><th>Action</th></tr></thead>
+                    <tbody>
+                        <tr><td>Penicillin</td><td>Severe reaction</td><td><button class="icon-btn delete"><i class="fas fa-trash"></i></button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title">
+                Lab Results
+                <button class="btn btn-sm btn-primary" onclick="openModal('modal-lab')"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="card" style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead><tr><th>Test</th><th>Date</th><th>Result</th><th>Action</th></tr></thead>
+                    <tbody>
+                        <tr><td>Blood Sugar</td><td>2026-05-20</td><td>Normal</td><td><button class="icon-btn delete"><i class="fas fa-trash"></i></button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title">
+                Radiology Results
+                <button class="btn btn-sm btn-primary" onclick="openModal('modal-radiology')"><i class="fas fa-plus"></i></button>
+            </div>
+            <div class="card" style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead><tr><th>Scan</th><th>Date</th><th>Result</th><th>Action</th></tr></thead>
+                    <tbody>
+                        <tr><td>Chest X-Ray</td><td>2026-04-15</td><td>Clear</td><td><button class="icon-btn delete"><i class="fas fa-trash"></i></button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title">Prescriptions</div>
+            <div class="card" style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Doctor</th><th>Details</th><th>Action</th></tr></thead>
+                    <tbody>
+                        <tr><td>2026-06-01</td><td>Dr. Ahmed</td><td>Antibiotic 5 days</td><td><button class="icon-btn delete"><i class="fas fa-trash"></i></button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title">Appointments History</div>
+            <div class="card" style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Time</th><th>Doctor</th><th>Clinic</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr><td>2026-05-10</td><td>10:00</td><td>Dr. Ahmed</td><td>Cairo Med</td><td><span class="badge badge-confirmed">Done</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-primary mt-3" onclick="showPage('page-update-profile')">
+                <i class="fas fa-edit"></i> Update Profile
+            </button>
+        </div>
+    </div>
+
+    <!-- UPDATE PROFILE -->
+    <div id="page-update-profile" class="page hidden">
+        <div class="app-header">
+            <div class="header-icon" onclick="showPage('page-profile')"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-title">Update Profile</div>
+            <div style="width:40px;"></div>
+        </div>
+        <div class="content">
+            <form onsubmit="handleUpdateProfile(event)">
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" class="form-input" value="+20 100 123 4567">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <input type="text" class="form-input" value="Cairo, Egypt">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" value="abdelhamed@email.com">
+                </div>
+                <div style="border-top:2px solid #e0e0e0;margin:20px 0;padding-top:20px;">
+                    <div class="text-sm font-bold mb-3">Change Password</div>
+                    <div class="form-group">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" class="form-input" placeholder="Current password">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New Password</label>
+                        <input type="password" class="form-input" minlength="8" placeholder="Min 8 characters">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" class="form-input" minlength="8" placeholder="Confirm new password">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <button type="button" class="btn btn-outline mt-2" onclick="showPage('page-profile')">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div id="bottomNav" class="bottom-nav hidden">
+        <div class="nav-item active" onclick="navigateTo('page-home')">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('page-medical')">
+            <i class="fas fa-book-medical"></i>
+            <span>Content</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('page-appointments')">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Visits</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('page-notifications')">
+            <i class="fas fa-bell"></i>
+            <span>Alerts</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('page-profile')">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal-overlay" id="modal-medical" onclick="if(event.target===this)closeModal('modal-medical')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Add Medical History</div>
+                <button class="close-btn" onclick="closeModal('modal-medical')"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="addRecord(event,'medical')">
+                <div class="form-group">
+                    <label class="form-label">Date *</label>
+                    <input type="date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Condition *</label>
+                    <input type="text" class="form-input" placeholder="e.g. Hypertension" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-input" rows="3" placeholder="Additional notes..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Record</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-chronic" onclick="if(event.target===this)closeModal('modal-chronic')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Add Chronic Disease</div>
+                <button class="close-btn" onclick="closeModal('modal-chronic')"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="addRecord(event,'chronic')">
+                <div class="form-group">
+                    <label class="form-label">Disease Name *</label>
+                    <input type="text" class="form-input" placeholder="e.g. Diabetes" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-input" rows="3" placeholder="Notes..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Record</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-allergy" onclick="if(event.target===this)closeModal('modal-allergy')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Add Allergy</div>
+                <button class="close-btn" onclick="closeModal('modal-allergy')"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="addRecord(event,'allergy')">
+                <div class="form-group">
+                    <label class="form-label">Allergy Name *</label>
+                    <input type="text" class="form-input" placeholder="e.g. Penicillin" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-input" rows="3" placeholder="Reaction details..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Record</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-lab" onclick="if(event.target===this)closeModal('modal-lab')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Add Lab Result</div>
+                <button class="close-btn" onclick="closeModal('modal-lab')"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="addRecord(event,'lab')">
+                <div class="form-group">
+                    <label class="form-label">Test Name *</label>
+                    <input type="text" class="form-input" placeholder="e.g. Blood Sugar" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date *</label>
+                    <input type="date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Result *</label>
+                    <input type="text" class="form-input" placeholder="Result or upload image">
+                </div>
+                <button type="submit" class="btn btn-primary">Add Record</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-radiology" onclick="if(event.target===this)closeModal('modal-radiology')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Add Radiology Result</div>
+                <button class="close-btn" onclick="closeModal('modal-radiology')"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="addRecord(event,'radiology')">
+                <div class="form-group">
+                    <label class="form-label">Scan Type *</label>
+                    <input type="text" class="form-input" placeholder="e.g. X-Ray, MRI" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date *</label>
+                    <input type="date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Result *</label>
+                    <input type="text" class="form-input" placeholder="Result or upload image">
+                </div>
+                <button type="submit" class="btn btn-primary">Add Record</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const state = {
+        currentPage: 'page-login',
+        doctors: [
+            {name:'Dr. Ahmed Hassan', clinic:'Cairo Medical Center', phone:'01001234567', spec:'Cardiology'},
+            {name:'Dr. Sara Mohamed', clinic:'City Clinic', phone:'01009876543', spec:'Dermatology'},
+            {name:'Dr. Omar Khaled', clinic:'Nile Hospital', phone:'01005678901', spec:'Neurology'},
+            {name:'Dr. Laila Mostafa', clinic:'Sunrise Medical', phone:'01001112233', spec:'Pediatrics'},
+            {name:'Dr. Karim Fathy', clinic:'Cairo Medical Center', phone:'01002223344', spec:'Orthopedics'}
+        ],
+        records: { medical:[], chronic:[], allergy:[], lab:[], radiology:[] }
+    };
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(function(p) { p.classList.add('hidden'); });
+        document.getElementById(pageId).classList.remove('hidden');
+        state.currentPage = pageId;
+
+        const noNavPages = ['page-login','page-signup','page-forgot','page-book','page-content-detail','page-update-profile'];
+        const bottomNav = document.getElementById('bottomNav');
+        if(noNavPages.indexOf(pageId) !== -1) {
+            bottomNav.classList.add('hidden');
+        } else {
+            bottomNav.classList.remove('hidden');
+        }
+
+        if(pageId === 'page-home') setNavActive(0);
+        else if(pageId === 'page-medical') setNavActive(1);
+        else if(pageId === 'page-appointments') setNavActive(2);
+        else if(pageId === 'page-notifications') setNavActive(3);
+        else if(pageId === 'page-profile') setNavActive(4);
+
+        window.scrollTo(0,0);
+    }
+
+    function setNavActive(index) {
+        document.querySelectorAll('.nav-item').forEach(function(item, i) {
+            item.classList.toggle('active', i === index);
+        });
+    }
+
+    function navigateTo(pageId) {
+        showPage(pageId);
+    }
+
+    function showToast(message, type) {
+        type = type || 'info';
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = 'toast show ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+        setTimeout(function() { toast.classList.remove('show'); }, 3000);
+    }
+
+    function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPassword').value;
+        if(email && pass.length >= 8) {
+            showToast('Login successful!', 'success');
+            setTimeout(function() { showPage('page-home'); }, 500);
+        } else {
+            showToast('Invalid email or password', 'error');
+        }
+    }
+
+    function handleForgot(e) {
+        e.preventDefault();
+        const email = document.getElementById('forgotEmail').value;
+        if(email) {
+            showToast('Reset link sent to ' + email, 'success');
+            document.getElementById('resetSection').classList.remove('hidden');
+        }
+    }
+
+    function handleReset(e) {
+        e.preventDefault();
+        const inputs = e.target.querySelectorAll('input');
+        if(inputs[0].value !== inputs[1].value) {
+            showToast('Passwords do not match', 'error');
+            return;
+        }
+        if(inputs[0].value.length < 8) {
+            showToast('Password must be more than 8 characters', 'error');
+            return;
+        }
+        showToast('Password updated successfully!', 'success');
+        setTimeout(function() { showPage('page-login'); }, 1000);
+    }
+
+    function handleSignup(e) {
+        e.preventDefault();
+        showToast('Account created successfully!', 'success');
+        setTimeout(function() { showPage('page-home'); }, 1000);
+    }
+
+    function openModal(id) {
+        document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    function addRecord(e, type) {
+        e.preventDefault();
+        closeModal('modal-' + type);
+        showToast('Record added successfully', 'success');
+        e.target.reset();
+    }
+
+    function renderDoctors(list) {
+        const container = document.getElementById('doctorList');
+        if(list.length === 0) {
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><div>No doctors found</div></div>';
+            return;
+        }
+        var html = '';
+        for(var i=0; i<list.length; i++) {
+            var doc = list[i];
+            var initials = doc.name.split(' ').map(function(n){return n[0];}).join('').substring(0,2);
+            html += '<div class="card doctor-card">' +
+                '<div class="doctor-avatar">' + initials + '</div>' +
+                '<div class="doctor-info">' +
+                    '<div class="doctor-name">' + doc.name + '</div>' +
+                    '<div class="doctor-clinic"><i class="fas fa-hospital"></i> ' + doc.clinic + '</div>' +
+                    '<div class="doctor-clinic"><i class="fas fa-stethoscope"></i> ' + doc.spec + '</div>' +
+                '</div>' +
+                '<button class="btn btn-sm btn-primary" onclick="openBooking(\'' + doc.name + '\',\'' + doc.clinic + '\')">' +
+                    '<i class="fas fa-calendar-plus"></i> Book' +
+                '</button>' +
+            '</div>';
+        }
+        container.innerHTML = html;
+    }
+
+    function searchDoctors() {
+        var query = document.getElementById('homeSearch').value.toLowerCase();
+        var filtered = [];
+        for(var i=0; i<state.doctors.length; i++) {
+            var d = state.doctors[i];
+            if(d.name.toLowerCase().indexOf(query) !== -1 || 
+               d.clinic.toLowerCase().indexOf(query) !== -1 || 
+               d.phone.indexOf(query) !== -1) {
+                filtered.push(d);
+            }
+        }
+        renderDoctors(filtered);
+    }
+
+    function renderPreviousDoctors() {
+        var container = document.getElementById('previousDoctors');
+        var html = '';
+        for(var i=0; i<4 && i<state.doctors.length; i++) {
+            var doc = state.doctors[i];
+            var initials = doc.name.split(' ').map(function(n){return n[0];}).join('').substring(0,2);
+            html += '<div class="scroll-item" onclick="openBooking(\'' + doc.name + '\',\'' + doc.clinic + '\')">' +
+                '<div class="doctor-avatar" style="width:48px;height:48px;font-size:16px;margin:0 auto 8px;">' + initials + '</div>' +
+                '<div class="text-sm font-bold" style="font-size:12px;">' + doc.name + '</div>' +
+                '<div class="text-xs text-gray">' + doc.clinic + '</div>' +
+            '</div>';
+        }
+        container.innerHTML = html;
+    }
+
+    function openBooking(docName, clinicName) {
+        document.getElementById('bookDocName').textContent = docName;
+        document.getElementById('bookClinicName').textContent = clinicName;
+        generateCalendar();
+        showPage('page-book');
+    }
+
+    function generateCalendar() {
+        var strip = document.getElementById('calendarStrip');
+        var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        var html = '';
+        var today = new Date();
+        for(var i=0; i<14; i++) {
+            var d = new Date(today);
+            d.setDate(today.getDate() + i);
+            var isSelected = i === 0;
+            html += '<div class="day-box ' + (isSelected ? 'selected' : '') + '" onclick="selectDate(this)">' +
+                '<div class="day-name">' + days[d.getDay()] + '</div>' +
+                '<div class="day-num">' + d.getDate() + '</div>' +
+            '</div>';
+        }
+        strip.innerHTML = html;
+    }
+
+    function selectDate(el) {
+        document.querySelectorAll('.day-box').forEach(function(d) { d.classList.remove('selected'); });
+        el.classList.add('selected');
+    }
+
+    function selectBookType(el, type) {
+        document.querySelectorAll('.radio-option').forEach(function(r) { r.classList.remove('selected'); });
+        el.classList.add('selected');
+        document.getElementById('bookOtherFields').classList.toggle('hidden', type !== 'other');
+    }
+
+    document.addEventListener('click', function(e) {
+        if(e.target.classList.contains('time-slot') && !e.target.classList.contains('disabled')) {
+            document.querySelectorAll('.time-slot').forEach(function(t) { t.classList.remove('selected'); });
+            e.target.classList.add('selected');
+        }
+    });
+
+    function confirmBooking() {
+        showToast('Appointment booked successfully!', 'success');
+        setTimeout(function() { showPage('page-home'); }, 800);
+    }
+
+    function switchApptTab(el, tab) {
+        document.querySelectorAll('#page-appointments .radio-option').forEach(function(r) { r.classList.remove('selected'); });
+        el.classList.add('selected');
+        document.getElementById('appt-my').classList.toggle('hidden', tab !== 'my');
+        document.getElementById('appt-others').classList.toggle('hidden', tab !== 'others');
+    }
+
+    function cancelAppt(btn) {
+        if(confirm('Cancel this appointment?')) {
+            var card = btn.closest('.card');
+            card.style.opacity = '0.5';
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-check"></i> Cancelled';
+            showToast('Appointment cancelled', 'success');
+        }
+    }
+
+    function filterContent(query) {
+        var list = document.getElementById('contentList');
+        if(query.length > 0) {
+            list.style.opacity = '0.5';
+            setTimeout(function() { list.style.opacity = '1'; }, 200);
+        }
+    }
+
+    function showContentDetail(title, author, category, source) {
+        document.getElementById('detailTitle').textContent = title;
+        document.getElementById('detailAuthor').textContent = author;
+        document.getElementById('detailCategory').textContent = category;
+        document.getElementById('detailSource').textContent = source;
+        showPage('page-content-detail');
+    }
+
+    function handleUpdateProfile(e) {
+        e.preventDefault();
+        showToast('Profile updated successfully!', 'success');
+        setTimeout(function() { showPage('page-profile'); }, 800);
+    }
+
+    window.onload = function() {
+        renderDoctors(state.doctors);
+        renderPreviousDoctors();
+        generateCalendar();
+        showPage('page-login');
+    };
+</script>
+
+</body>
+</html>
